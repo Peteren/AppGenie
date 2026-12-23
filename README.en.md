@@ -20,6 +20,7 @@
 
 > **💬 A Quick Honest Note from the Author**
 > - **About the Code**: This tool itself was wished into existence by chatting with AI! Whenever I spot a bug, I test it thoroughly and have AI fix it, but **I haven't actually read the code myself**. If you're interested in this project or want to customize it, please go ahead, deploy it, and chat directly with your own AI to tweak and explore it!
+> - **By the Way**: Even creating this GitHub repo, writing this README, and pushing the commits were all done by AI 😂.
 > - **About Language Support**: The app UI is currently **Chinese-only** — because I ran out of my weekly AI quota 😅. Multi-language UI (English / Japanese / Chinese) will be added in the next update!
 
 ---
