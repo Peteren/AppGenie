@@ -135,14 +135,14 @@ class DesktopShell:
             import pystray
 
             menu = pystray.Menu(
-                pystray.MenuItem("打开我的工具箱", lambda _icon, _item: self.show_window(), default=True),
+                pystray.MenuItem("打开 AppGenie · App 许愿池", lambda _icon, _item: self.show_window(), default=True),
                 pystray.MenuItem("在浏览器中打开", lambda _icon, _item: self.open_in_browser()),
                 pystray.MenuItem("打开数据目录", lambda _icon, _item: self.open_data_dir()),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("停止全部子工具", lambda _icon, _item: threading.Thread(target=self.stop_all_tools, daemon=True).start()),
                 pystray.MenuItem("彻底退出工具箱", lambda _icon, _item: threading.Thread(target=self.quit_app, daemon=True).start()),
             )
-            self._tray = pystray.Icon("MyAppMG", _load_tray_image(), "我的工具箱 · MyAppMG", menu)
+            self._tray = pystray.Icon("AppGenie", _load_tray_image(), "AppGenie · App 许愿池", menu)
             threading.Thread(target=self._tray.run, daemon=True).start()
         except Exception:
             pass
@@ -161,7 +161,7 @@ class DesktopShell:
             import webview
 
             self._window = webview.create_window(
-                "我的工具箱 · MyAppMG",
+                "AppGenie · App 许愿池",
                 LOCAL_URL,
                 width=1220,
                 height=820,

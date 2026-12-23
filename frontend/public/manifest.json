@@ -1,6 +1,6 @@
 {
-  "name": "我的工具箱 · MyAppMG",
-  "short_name": "我的工具箱",
+  "name": "AppGenie · App 许愿池",
+  "short_name": "App 许愿池",
   "start_url": "/tb-home",
   "display": "standalone",
   "background_color": "#F5F2EB",

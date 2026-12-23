@@ -36,7 +36,7 @@ class PluginConfig(BaseModel):
 
 
 class GlobalSettings(BaseModel):
-    toolbox_name: str = "我的工具箱"
+    toolbox_name: str = "AppGenie · App 许愿池"
     theme: str = "light"  # light | dark | system
     preferred_ip: str = ""
     auto_open_browser: bool = True

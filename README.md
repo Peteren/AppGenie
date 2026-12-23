@@ -1,11 +1,11 @@
 <div align="center">
 
-# 🧰 MyAppMG · 我的工具箱（AI App 许愿池）
+# 🧞 AppGenie · App 许愿池
 
 **过去，你只能在电脑前向 AI 许愿开发小工具；**  
-**现在，部署一次 MyAppMG，随时随地在手机上向 AI 大人许愿，几分钟后手机与电脑双端直接开玩！**
+**现在，部署一次 AppGenie，随时随地在手机上向 AI 大人许愿，几分钟后手机与电脑双端直接开玩！**
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-6366F1?style=flat-square)](https://github.com/Peteren/MyAppMG)
+[![Version](https://img.shields.io/badge/version-v1.0.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square)](https://react.dev/)
@@ -18,14 +18,14 @@
 
 ---
 
-## ✨ 为什么做 MyAppMG？
+## ✨ 为什么做 AppGenie？
 
 日常用 AI 写小工具或小游戏时，总有几个痛点：
 - **只能在电脑前折腾**：出门在外突然想要个记账本、番茄钟、聚餐 AA 计算器或 2048 小游戏，只能等回家打开电脑再写。
 - **写完很难在手机上用**：每个小工具端口不同、没有统一入口、手机排版错乱、还得自己配局域网或 HTTPS。
 - **越积越多不好管**：几十个散落的小脚本各自启停，想改个功能又要翻半天目录。
 
-**MyAppMG** 把「个人微应用平台 + 手机端仿 iOS 小组件桌面 + AI App 许愿池」合而为一：
+**AppGenie（App 许愿池）** 把「个人微应用平台 + 手机端仿 iOS 小组件桌面 + AI App 许愿池」合而为一：
 1. 在电脑上部署并常驻后台（支持 Windows 独立桌面客户端 + 系统托盘静默运行）。
 2. 手机扫码进入你的专属工具箱（支持添加到手机主屏幕当独立 App 使用）。
 3. **随时在手机上打开「App 许愿池」写下一句话**（比如「做一个解压电子木鱼」或「做一个触屏 2048 小游戏」），家里的电脑自动唤醒 Antigravity AI 开发、规范校验、分配端口并热部署上线——**手机上直接点开就用，电脑端同样无缝可用！**
@@ -81,8 +81,8 @@
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/Peteren/MyAppMG.git
-cd MyAppMG
+git clone https://github.com/Peteren/AppGenie.git
+cd AppGenie
 
 # 2. 创建并激活 Python 虚拟环境，安装后端依赖
 python -m venv .venv
@@ -121,7 +121,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_exe.ps1
 ## 📂 项目结构
 
 ```text
-MyAppMG/
+AppGenie/
 ├── backend/                    # FastAPI 后端：反向代理、进程托管、许愿池调度、隧道与 PIN 门禁
 │   ├── main.py                 # 核心路由（/tb-api/*、/go/{id}、/tb-api/plugin-api/*）
 │   ├── wish_pool.py            # AI 许愿池流水线、快照回滚与自动校验修复引擎
@@ -149,7 +149,7 @@ MyAppMG/
 
 ## 📚 进阶开发文档
 
-想把自己现有的 Python / Node / Web 项目接入 MyAppMG，或开发带桌面小组件的微应用？欢迎查阅：
+想把自己现有的 Python / Node / Web 项目接入 AppGenie，或开发带桌面小组件的微应用？欢迎查阅：
 - 📖 [插件接入与 API 开发规范（v2.0）](./docs/PLUGIN_DEV_AND_API_GUIDE.md)
 - 📱 [移动端 UI 与小组件视觉设计规范（v2.0）](./docs/MOBILE_UI_SPEC.md)
 
