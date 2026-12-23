@@ -17,6 +17,7 @@ release/
 /data/
 /wish_apps/
 /examples/*/data/
+/img/
 /tools/cloudflared.exe
 
 # Secrets & logs

@@ -75,6 +75,32 @@
 
 ---
 
+## 📸 实机运行截图
+
+### 手机端实拍（4×7 小组件桌面 · 随时许愿 · 许愿生成的电子木鱼）
+
+<table>
+  <tr>
+    <td align="center"><img src="./docs/images/screenshots/mobile-home.png" width="260" alt="手机应用广场" /><br /><sub><b>手机端应用广场 & 桌面小组件</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/mobile-wish.png" width="260" alt="手机许愿池" /><br /><sub><b>手机端 App 许愿池</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/mobile-muyu.png" width="260" alt="手机电子木鱼" /><br /><sub><b>AI 许愿生成的电子木鱼实机界面</b></sub></td>
+  </tr>
+</table>
+
+### 电脑端实拍（独立桌面窗口 · 许愿池管理 · 三款示例程序同屏）
+
+| 电脑端应用广场 | 电脑端 App 许愿池 |
+| :---: | :---: |
+| ![电脑端应用广场](./docs/images/screenshots/pc-apps.png) | ![电脑端 App 许愿池](./docs/images/screenshots/pc-wish.png) |
+
+<p align="center">
+  <img src="./docs/images/screenshots/pc-sample.png" alt="电脑端三款示例小程序实拍" />
+  <br />
+  <sub><b>电脑端直接以独立窗口运行 3 个 AI 许愿示例小程序（电子木鱼 · 番茄钟 · 随手记账）</b></sub>
+</p>
+
+---
+
 ## 🛠️ 如何部署
 
 ### 环境要求

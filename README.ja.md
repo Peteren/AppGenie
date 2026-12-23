@@ -75,6 +75,32 @@ AIでちょっとした便利ツールやミニゲームを作るとき、こん
 
 ---
 
+## 📸 実機スクリーンショット
+
+### スマホ版（4×7 ウィジェットホーム · 願いの泉 · AI生成の電子木魚）
+
+<table>
+  <tr>
+    <td align="center"><img src="./docs/images/screenshots/mobile-home.png" width="260" alt="スマホ版ホーム画面" /><br /><sub><b>スマホ版ホーム＆ウィジェット</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/mobile-wish.png" width="260" alt="スマホ版願いの泉" /><br /><sub><b>スマホ版 App 願いの泉</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/mobile-muyu.png" width="260" alt="スマホ版電子木魚" /><br /><sub><b>AI生成の電子木魚（実機画面）</b></sub></td>
+  </tr>
+</table>
+
+### PC版（アプリ広場 · 願いの泉コンソール · 3つのサンプルアプリ同時実行）
+
+| PC版アプリ広場 | PC版 App 願いの泉 |
+| :---: | :---: |
+| ![PC版アプリ広場](./docs/images/screenshots/pc-apps.png) | ![PC版 App 願いの泉](./docs/images/screenshots/pc-wish.png) |
+
+<p align="center">
+  <img src="./docs/images/screenshots/pc-sample.png" alt="PC版3つのサンプルミニアプリ" />
+  <br />
+  <sub><b>独立ウィンドウで動作する3つのサンプルアプリ（電子木魚 · ポモドーロ · かんたん家計簿）</b></sub>
+</p>
+
+---
+
 ## 🛠️ デプロイ方法
 
 ### 動作環境

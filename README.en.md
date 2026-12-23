@@ -75,6 +75,32 @@ The `examples/` directory ships with **3 clean sample micro-apps generated direc
 
 ---
 
+## 📸 Real Screenshots
+
+### Mobile (4×7 Widget Desktop · Wish Pool · AI-Generated Cyber Wooden Fish)
+
+<table>
+  <tr>
+    <td align="center"><img src="./docs/images/screenshots/mobile-home.png" width="260" alt="Mobile Home Screen" /><br /><sub><b>Mobile Home & Live Widgets</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/mobile-wish.png" width="260" alt="Mobile Wish Pool" /><br /><sub><b>Mobile App Wish Pool</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/mobile-muyu.png" width="260" alt="Mobile Cyber Wooden Fish" /><br /><sub><b>AI-Generated Cyber Wooden Fish</b></sub></td>
+  </tr>
+</table>
+
+### Desktop (Unified App Plaza · Wish Pool Console · 3 Sample Micro-Apps Running Live)
+
+| Desktop App Plaza | Desktop App Wish Pool |
+| :---: | :---: |
+| ![Desktop App Plaza](./docs/images/screenshots/pc-apps.png) | ![Desktop App Wish Pool](./docs/images/screenshots/pc-wish.png) |
+
+<p align="center">
+  <img src="./docs/images/screenshots/pc-sample.png" alt="Desktop 3 Sample Micro-Apps" />
+  <br />
+  <sub><b>All 3 built-in AI-generated sample apps running in standalone desktop windows (Wooden Fish · Pomodoro · Quick Ledger)</b></sub>
+</p>
+
+---
+
 ## 🛠️ Deployment
 
 ### Prerequisites
