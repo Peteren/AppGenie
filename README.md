@@ -5,6 +5,8 @@
 **过去，你只能在电脑前向 AI 许愿开发小工具；**  
 **现在，部署一次 AppGenie，随时随地在手机上向 AI 大人许愿，几分钟后手机与电脑双端直接开玩！**
 
+**简体中文** · [English](./README.en.md) · [日本語](./README.ja.md)
+
 [![Version](https://img.shields.io/badge/version-v1.0.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
@@ -15,6 +17,10 @@
 ![MyAppMG Hero Banner](./docs/images/hero-banner.jpg)
 
 </div>
+
+> **💬 一点坦白说明**
+> - **关于代码**：这个工具本身也是我直接向 AI 许愿、一步步边玩边测「聊」出来的！测出 Bug 我会自己测并让 AI 修，但**代码我其实没有看过**。如果你对这个项目感兴趣、或者想把它改造成更适合自己的形态，欢迎直接部署后交给你的 AI 一起讨论魔改！
+> - **关于多语言**：当前版本界面仅支持**简体中文**——因为我这周的 AI 额度用完啦 😅 等下周额度恢复后，下次更新会第一时间加入多语言界面（English / 日本語 / 简体中文）。
 
 ---
 

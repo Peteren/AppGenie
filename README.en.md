@@ -1,0 +1,140 @@
+<div align="center">
+
+# 🧞 AppGenie · AI App Wish Pool
+
+**Before, you could only wish for AI-built mini-apps while sitting at your computer.**  
+**With AppGenie, deploy once and whisper a wish from your phone anytime — minutes later, your custom micro-app or mini-game is live on both mobile and desktop!**
+
+[简体中文](./README.md) · **English** · [日本語](./README.ja.md)
+
+[![Version](https://img.shields.io/badge/version-v1.0.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
+[![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square)](https://react.dev/)
+
+<br />
+
+![AppGenie Hero Banner](./docs/images/hero-banner.jpg)
+
+</div>
+
+> **💬 A Quick Honest Note from the Author**
+> - **About the Code**: This tool itself was wished into existence by chatting with AI! Whenever I spot a bug, I test it thoroughly and have AI fix it, but **I haven't actually read the code myself**. If you're interested in this project or want to customize it, please go ahead, deploy it, and chat directly with your own AI to tweak and explore it!
+> - **About Language Support**: The app UI is currently **Chinese-only** — because I ran out of my weekly AI quota 😅. Multi-language UI (English / Japanese / Chinese) will be added in the next update!
+
+---
+
+## ✨ Why AppGenie?
+
+When building small tools or casual games with AI, a few frustrations always pop up:
+- **Tied to your desk**: You think of a handy expense tracker, Pomodoro timer, bill splitter, or 2048 game while out and about, but have to wait until you're back at your PC.
+- **Hard to use on mobile**: Every mini-app runs on a different port, has no unified launcher, breaks on mobile screens, or requires manual LAN/HTTPS setup.
+- **Messy to manage**: Dozens of scattered scripts with no clean way to start, stop, iterate, or roll back.
+
+**AppGenie** combines a **Personal Micro-App Hub + iOS-style Mobile Widget Desktop + AI App Wish Pool** into one self-hosted platform:
+1. Deploy once on your home PC (supports a native Windows desktop app with silent system tray hosting).
+2. Scan a QR code on your phone (and "Add to Home Screen" as a full-screen standalone PWA).
+3. **Open the "App Wish Pool" on your phone anytime and describe what you want** (e.g., *"Make a cyber wooden fish tapper"* or *"Make a touch-friendly 2048 game"*). Your home PC automatically wakes up the Antigravity AI agent to code, validate, assign a port, and hot-deploy it — **ready to play on both your phone and PC in minutes!**
+
+---
+
+## 🚀 Key Features
+
+| Module | Highlights |
+| --- | --- |
+| **✨ AI App Wish Pool** | • Make a wish from your phone or PC with a single sentence — **reference images & hand-drawn sketches supported**<br>• Built-in **100-idea inspiration pool** (70 practical daily tools + 30 casual mini-games), showing 5 random picks with one-tap shuffle<br>• Fully automated pipeline: **AI Coding → 8-Point Spec Validation → Auto Self-Heal on Error → Port Allocation & Hot Deploy**<br>• Full lifecycle management: **incremental AI iteration**, **multi-version snapshot rollback**, **one-tap AI Bug Fix**, quick rename/recolor, ZIP export/import, and per-app data backup/reset<br>• Fun anime-style *"Tap to Boost AI"* mini-toy button while waiting (with automatic anti-misclick shield on completion) |
+| **📱 4×7 Multi-Screen Mobile Desktop** | • Add/remove up to **8 desktop screens**, long-press icons for smooth spring-animated drag & drop, cross-screen dragging, and 2×2 glass folders<br>• **Declarative Widget Framework**: `1×2 / 1×4 / 2×2 / 2×4` widget sizes with top-left anchored resizing<br>• Mobile-first anti-zoom protection, instant offline loading, Warm Paper Light / Deep Slate Dark themes, custom wallpapers & frosted glass UI |
+| **🖥️ Unified Desktop Console** | • Fixed left sidebar + native Windows desktop window (`pywebview`) + system tray + Windows startup support<br>• One-click start/stop/restart all hosted micro-apps, live runtime logs, and quick folder access<br>• Import any third-party project folder or `.zip` package following `toolbox.json` |
+| **🌐 Single-Port Proxy & Remote HTTPS** | • **Single-port reverse proxy (`:9000`)**: no matter how many micro-apps you generate, your phone only ever needs one URL — zero extra firewall rules<br>• One-click **Cloudflare Quick Tunnel (HTTPS)** so you can wish for and use all your apps from anywhere outside your home Wi-Fi<br>• Optional **Public Tunnel PIN Gate** (zero password on home LAN/localhost; PIN-protected over public tunnel) |
+
+---
+
+## 🔄 How It Works
+
+![AppGenie Workflow](./docs/images/workflow-diagram.jpg)
+
+1. **① Wish on Your Phone**: Open the Wish Pool tab, pick a random inspiration or type your idea (optionally attach a sketch/screenshot), and tap **Start Wish**.
+2. **② AI Codes on Your PC**: Your home PC creates an isolated sandbox and port, invoking Antigravity CLI (`agy`) to build a complete FastAPI backend, offline-ready mobile UI, and desktop widget endpoint.
+3. **③ Auto-Validate & Hot-Deploy**: Runs syntax and 8-point spec checks (with automatic AI self-repair if needed), then registers, launches, and notifies you on your phone.
+4. **④ Instant Use on Phone & PC**: The new app icon appears right on your home screen — tap to open immediately, pin its widget, or iterate/roll back versions anytime.
+
+---
+
+## 🎨 3 Built-in Sample Micro-Apps
+
+The `examples/` directory ships with **3 clean sample micro-apps generated directly by the App Wish Pool** (auto-loaded on first launch with zero personal data, each including a live desktop widget):
+
+![3 Built-in Sample Micro-Apps](./docs/images/examples-showcase.jpg)
+
+| Sample App | Directory | Highlights | Default Port |
+| --- | --- | --- | :---: |
+| **📒 Quick Ledger (随手记账)** | [`examples/sample-ledger`](./examples/sample-ledger) | Minimal mobile expense tracker with categories, monthly total, breakdown bars, and a live home-screen widget | `:8805` |
+| **🍅 Pomodoro Timer (番茄钟)** | [`examples/sample-pomodoro`](./examples/sample-pomodoro) | 25m focus / 5m break countdown, offline Web Audio chime, daily stats & 7-day trend chart, plus quick-action widget | `:8806` |
+| **🪵 Cyber Wooden Fish (电子木鱼)** | [`examples/sample-muyu`](./examples/sample-muyu) | Stress-relief wooden fish tapper with crisp synthesized sound, floating "+1 Merit" text, auto-tap mode, and merit leaderboard | `:8807` |
+
+---
+
+## 🛠️ Deployment
+
+### Prerequisites
+
+- **Python 3.11+**
+- **Node.js 18+** (for building the frontend bundle)
+- **Antigravity CLI (`agy`)** *(optional: only required for generating new apps via the AI Wish Pool; all existing apps and platform features work without it)*
+- **cloudflared** *(optional: only required for remote public HTTPS access outside your home Wi-Fi)*
+
+### Option 1: Run from Source (Windows / macOS / Linux)
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Peteren/AppGenie.git
+cd AppGenie
+
+# 2. Create a Python virtual environment & install backend dependencies
+python -m venv .venv
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
+pip install -r requirements.txt
+
+# 3. Build the frontend
+cd frontend
+npm install
+npm run build
+cd ..
+
+# 4. Launch AppGenie (listens on 0.0.0.0:9000)
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 9000
+```
+
+- **Desktop**: Open `http://127.0.0.1:9000` (the 3 sample micro-apps load automatically on first run).
+- **Mobile (same Wi-Fi)**: Open *Settings → Mobile Connect* on desktop and scan the QR code; add to your phone's Home Screen for a native full-screen app experience.
+
+### Option 2: Build Standalone Windows Desktop App (with System Tray)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build_exe.ps1
+```
+
+Then double-click `release\MyAppMG\MyAppMG.exe` to run silently in your system tray.
+
+---
+
+## 📚 Developer Guides
+
+- 📖 [Plugin Development & API Specification (v2.0, Chinese)](./docs/PLUGIN_DEV_AND_API_GUIDE.md)
+- 📱 [Mobile UI & Widget Design Spec (v2.0, Chinese)](./docs/MOBILE_UI_SPEC.md)
+
+---
+
+## 🏷️ Release Notes
+
+### v1.0.0
+- Initial open-source release featuring the AI App Wish Pool, 4×7 multi-screen mobile widget desktop, single-port reverse proxy with optional Cloudflare HTTPS tunnel & PIN gate, standalone Windows desktop app, and 3 built-in AI-generated sample micro-apps.
+
+---
+
+## 📄 License
+
+Released under the [MIT License](./LICENSE). Feel free to self-host, customize, and share the apps you wish into existence!
