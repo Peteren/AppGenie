@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>电子木鱼 · 赛博积功德</title>
+  <style>
+    :root {
+      --canvas: #F5F2EB;
+      --surface: #FCFAF6;
+      --subtle: #EFECE4;
+      --border: #E5DEC9;
+      --ink: #1F1D1A;
+      --muted: #6B655C;
+      --accent: #EA580C;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      --accent-glow: rgba(234, 88, 12, 0.28);
+      --success: #16A34A;
+      --danger: #DC2626;
+      --shadow: 0 8px 24px rgba(31, 29, 26, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    html.theme-dark {
+      --canvas: #0F1117;
+      --surface: #181B24;
+      --subtle: #202431;
+      --border: #2A2F3D;
+      --ink: #F3F4F6;
+      --muted: #9CA3AF;
+      --accent: #EA580C;
+      --accent-soft: rgba(234, 88, 12, 0.18);
+      --accent-glow: rgba(234, 88, 12, 0.42);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .back-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .back-pill.visible {
+      display: inline-flex;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+    }
+
+    .tab-btn {
+      height: 40px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Stats Header */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .stat-val.accent {
+      color: var(--accent);
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F97316, #EA580C);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Wooden Fish Stage */
+    .stage-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 16px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .fish-stage {
+      position: relative;
+      width: 248px;
+      height: 236px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .fish-aura {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+      pointer-events: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .fish-stage.tapping .fish-aura {
+      transform: scale(1.16);
+      opacity: 1;
+    }
+
+    .ripple-ring {
+      position: absolute;
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ripple-ring.animate {
+      animation: rippleOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes rippleOut {
+      0% {
+        transform: scale(0.78);
+        opacity: 0.72;
+      }
+      100% {
+        transform: scale(1.48);
+        opacity: 0;
+      }
+    }
+
+    .fish-svg-wrap {
+      position: relative;
+      width: 196px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+    }
+
+    .fish-stage.tapping .fish-svg-wrap {
+      transform: scale(0.91, 0.87) translateY(5px);
+    }
+
+    .mallet-wrap {
+      position: absolute;
+      right: 6px;
+      top: 14px;
+      width: 96px;
+      height: 96px;
+      transform-origin: 78% 82%;
+      transform: rotate(22deg);
+      transition: transform 0.08s ease-out;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .fish-stage.tapping .mallet-wrap {
+      transform: rotate(-16deg);
+    }
+
+    .float-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .float-text {
+      position: absolute;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      text-shadow: 0 2px 10px var(--accent-glow);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: floatUp 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.85);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -18px) scale(1.06);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -98px) scale(0.98);
+      }
+    }
+
+    .stage-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Auto Tap Controls */
+    .auto-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auto-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .auto-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .auto-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-secondary {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-secondary.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .speed-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .speed-pill {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Floating Text Chips */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .section-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* Leaderboard */
+    .board-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .board-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--subtle);
+      border: 1px solid transparent;
+    }
+
+    .board-item.is-self {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .rank-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .rank-1 { background: #FEF08A; color: #A16207; }
+    .rank-2 { background: #E5E7EB; color: #374151; }
+    .rank-3 { background: #FED7AA; color: #9A3412; }
+
+    .board-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .board-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .self-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .board-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .board-score {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+    }
+
+    /* 7-Day Bar Chart */
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 112px;
+      padding-top: 12px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-num {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 26px;
+      min-height: 6px;
+      border-radius: 8px 8px 4px 4px;
+      background: var(--accent);
+      opacity: 0.78;
+      transition: height 0.3s ease;
+    }
+
+    .bar-col.today .bar-fill {
+      opacity: 1;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .bar-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Forms & Inputs (>= 16px to prevent iOS zoom) */
+    .form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--accent);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .setting-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--border);
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch.on {
+      background: var(--accent);
+    }
+
+    .switch.on::after {
+      transform: translateX(20px);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--canvas);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+<style id="myappmg-mobile-guard">
+html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touch-action: manipulation; overscroll-behavior-x: none; }
+@media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="backBtn" class="back-pill" type="button" aria-label="返回工具箱">← 工具箱</button>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">电子木鱼</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggleBtn" class="icon-btn" type="button" title="开关音效" aria-label="开关音效">
+          <svg id="soundIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="切换明暗主题" aria-label="切换明暗主题">
+          <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tap" type="button">敲击台</button>
+      <button class="tab-btn" data-tab="board" type="button">总功德榜</button>
+      <button class="tab-btn" data-tab="custom" type="button">自定义</button>
+    </nav>
+
+    <!-- TAB 1: Main Tap Stage -->
+    <section id="panel-tap" class="tab-panel active">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">
+            <span>今日功德</span>
+            <span id="goalRatioText">0/108</span>
+          </div>
+          <div id="todayCount" class="stat-val accent">0</div>
+          <div class="progress-track">
+            <div id="dailyProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">
+            <span>累计总功德</span>
+            <span id="levelShort">初入赛博</span>
+          </div>
+          <div id="totalCount" class="stat-val">0</div>
+          <div id="nextLevelHint" class="stat-sub">距下一境界还差 100</div>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <div class="rank-badge">
+          <span id="rankTitle">初入赛博</span>
+          <span>·</span>
+          <span id="rankMotto">心静自然凉</span>
+        </div>
+
+        <div id="fishStage" class="fish-stage" role="button" tabindex="0" aria-label="敲击木鱼">
+          <div class="fish-aura"></div>
+          <div id="rippleRing" class="ripple-ring"></div>
+
+          <!-- Wooden Fish SVG -->
+          <div class="fish-svg-wrap">
+            <svg viewBox="0 0 220 190" width="196" height="170" aria-hidden="true">
+              <defs>
+                <radialGradient id="woodGrad" cx="38%" cy="32%" r="70%">
+                  <stop offset="0%" stop-color="#FB923C" />
+                  <stop offset="48%" stop-color="#EA580C" />
+                  <stop offset="100%" stop-color="#9A3412" />
+                </radialGradient>
+                <linearGradient id="woodRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FDBA74" />
+                  <stop offset="100%" stop-color="#7C2D12" />
+                </linearGradient>
+              </defs>
+              <!-- Soft shadow -->
+              <ellipse cx="110" cy="168" rx="68" ry="12" fill="rgba(0,0,0,0.16)" />
+              <!-- Fish Body -->
+              <path d="M40,108 C38,56 76,26 122,28 C166,30 194,64 192,106 C190,144 156,164 112,164 C70,164 42,144 40,108 Z"
+                    fill="url(#woodGrad)" stroke="url(#woodRim)" stroke-width="4" />
+              <!-- Cyber highlight arc -->
+              <path d="M68,54 C88,40 124,38 148,48" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="5" stroke-linecap="round" />
+              <!-- Carved mouth slit -->
+              <path d="M44,108 C72,118 110,118 138,108" fill="none" stroke="#431407" stroke-width="11" stroke-linecap="round" />
+              <circle cx="140" cy="108" r="10" fill="#431407" />
+              <!-- Carved decorative eye/spiral -->
+              <circle cx="88" cy="76" r="11" fill="none" stroke="#FED7AA" stroke-width="3.5" opacity="0.85" />
+              <circle cx="88" cy="76" r="4" fill="#FED7AA" opacity="0.9" />
+              <!-- Tail carving -->
+              <path d="M168,86 C178,94 178,116 168,124" fill="none" stroke="#FED7AA" stroke-width="3.5" stroke-linecap="round" opacity="0.7" />
+            </svg>
+          </div>
+
+          <!-- Mallet SVG -->
+          <div class="mallet-wrap">
+            <svg viewBox="0 0 110 110" width="96" height="96" aria-hidden="true">
+              <line x1="28" y1="30" x2="88" y2="90" stroke="#78350F" stroke-width="9" stroke-linecap="round" />
+              <circle cx="26" cy="28" r="16" fill="#FDBA74" stroke="#9A3412" stroke-width="3.5" />
+              <circle cx="22" cy="24" r="4" fill="rgba(255,255,255,0.55)" />
+            </svg>
+          </div>
+
+          <div id="floatLayer" class="float-layer"></div>
+        </div>
+
+        <div class="stage-hint">点击木鱼或按空格键敲击 · 当前文案：<strong id="currentTextPreview">功德 +1</strong></div>
+      </div>
+
+      <!-- Auto Tap Card -->
+      <div class="card">
+        <div class="auto-row">
+          <div class="auto-info">
+            <div class="auto-title">自动敲击</div>
+            <div id="autoStatusDesc" class="auto-desc">已关闭 · 90 次/分钟</div>
+          </div>
+          <button id="autoTapBtn" class="btn-secondary" type="button">开启自动</button>
+        </div>
+        <div class="speed-pills" id="speedPills">
+          <button class="speed-pill" data-bpm="60" type="button">慢 · 60</button>
+          <button class="speed-pill active" data-bpm="90" type="button">稳 · 90</button>
+          <button class="speed-pill" data-bpm="140" type="button">快 · 140</button>
+          <button class="speed-pill" data-bpm="200" type="button">极速 · 200</button>
+        </div>
+      </div>
+
+      <!-- Quick Floating Text Switcher -->
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">快捷悬浮文案</span>
+          <span class="section-meta">点击即刻切换</span>
+        </div>
+        <div id="quickChips" class="chips-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Leaderboard -->
+    <section id="panel-board" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">近 7 日修行记录</span>
+          <span id="historySumText" class="section-meta">近7日共 0</span>
+        </div>
+        <div id="historyChart" class="chart-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">总功德榜</span>
+          <span class="section-meta">实时同步</span>
+        </div>
+        <div id="boardList" class="board-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">添加榜上道友</span>
+          <span class="section-meta">自定义对比</span>
+        </div>
+        <div class="form-row" style="margin-bottom: 10px;">
+          <input id="newPeerNick" class="field-input" type="text" maxlength="16" placeholder="输入道友昵称" />
+          <input id="newPeerMerits" class="field-input" type="number" min="0" max="9999999" placeholder="功德数" style="max-width: 118px;" />
+        </div>
+        <button id="addPeerBtn" class="btn-primary" type="button" style="width: 100%;">加入总功德榜</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: Custom Settings -->
+    <section id="panel-custom" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">自定义悬浮文案</span>
+          <span class="section-meta">敲击时飘出</span>
+        </div>
+        <div class="form-row" style="margin-bottom: 12px;">
+          <input id="customTextInput" class="field-input" type="text" maxlength="20" placeholder="例如：工资 +1000 / 烦恼清零" />
+          <button id="addPresetBtn" class="btn-primary" type="button">添加</button>
+        </div>
+        <div id="manageChips" class="chips-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <span class="section-title">修行偏好</span>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">我的法号</div>
+            <div class="setting-hint">显示在总功德榜中</div>
+          </div>
+          <div class="form-row" style="max-width: 190px;">
+            <input id="nicknameInput" class="field-input" type="text" maxlength="16" placeholder="赛博居士" />
+            <button id="saveNickBtn" class="btn-secondary" type="button" style="padding: 0 12px;">存</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">木鱼音色</div>
+            <div class="setting-hint">纯本地 Web Audio 合成</div>
+          </div>
+          <select id="soundTypeSelect" class="field-select" style="max-width: 150px;">
+            <option value="classic">经典木鱼</option>
+            <option value="crisp">清脆檀木</option>
+            <option value="deep">沉稳古刹</option>
+            <option value="cyber">赛博电子</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">每日目标</div>
+            <div class="setting-hint">桌面小组件进度条基准</div>
+          </div>
+          <div class="form-row" style="max-width: 170px;">
+            <input id="dailyGoalInput" class="field-input" type="number" min="10" max="99999" value="108" />
+            <button id="saveGoalBtn" class="btn-secondary" type="button" style="padding: 0 12px;">存</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">敲击震动反馈</div>
+            <div class="setting-hint">部分手机浏览器支持</div>
+          </div>
+          <button id="vibrateSwitch" class="switch on" type="button" aria-label="切换震动"></button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">重置今日功德</div>
+            <div class="setting-hint">仅清零今日计数，保留总功德</div>
+          </div>
+          <button id="resetTodayBtn" class="btn-secondary" type="button">重置今日</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      // 1. Theme & Shell Back Button Initialization
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get("theme");
+      const savedTheme = localStorage.getItem("wish7990_theme");
+      const isDark = urlTheme ? urlTheme === "dark" : savedTheme === "dark";
+      if (isDark) document.documentElement.classList.add("theme-dark");
+
+      const backBtn = document.getElementById("backBtn");
+      const inShell = Boolean(
+        params.has("toolbox") ||
+        (window.parent && window.parent !== window && window.parent.__MYAPPMG_SHELL__)
+      );
+      if (inShell) {
+        backBtn.classList.add("visible");
+      }
+      backBtn.addEventListener("click", function () {
+        if (window.parent && window.parent !== window && window.parent.__MYAPPMG_SHELL__) {
+          window.parent.__MYAPPMG_SHELL__.closeApp();
+          return false;
+        }
+        window.location.href = "/tb-home";
+      });
+
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+      function renderThemeIcon() {
+        const dark = document.documentElement.classList.contains("theme-dark");
+        themeIcon.innerHTML = dark
+          ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+      renderThemeIcon();
+      themeToggleBtn.addEventListener("click", function () {
+        document.documentElement.classList.toggle("theme-dark");
+        const dark = document.documentElement.classList.contains("theme-dark");
+        localStorage.setItem("wish7990_theme", dark ? "dark" : "light");
+        renderThemeIcon();
+      });
+
+      // 2. Web Audio Synthesizer for Wooden Fish
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playWoodSound(type) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Primary woody body oscillator
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+
+        filter.type = "bandpass";
+        filter.Q.setValueAtTime(6, now);
+
+        if (type === "crisp") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(1180, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+          filter.frequency.setValueAtTime(1050, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.75, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        } else if (type === "deep") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.16);
+          filter.frequency.setValueAtTime(480, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.85, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        } else if (type === "cyber") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(440, now + 0.12);
+          filter.frequency.setValueAtTime(1200, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.65, now + 0.003);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        } else {
+          // classic woodblock
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(860, now);
+          osc.frequency.exponentialRampToValueAtTime(380, now + 0.11);
+          filter.frequency.setValueAtTime(760, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.8, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        }
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+
+        // Crisp knock transient
+        const clickOsc = ctx.createOscillator();
+        const clickGain = ctx.createGain();
+        clickOsc.type = "sine";
+        clickOsc.frequency.setValueAtTime(type === "deep" ? 1200 : 1850, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(400, now + 0.025);
+        clickGain.gain.setValueAtTime(0.32, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        clickOsc.connect(clickGain);
+        clickGain.connect(ctx.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.032);
+      }
+
+      // 3. App State
+      let state = {
+        total_merits: 0,
+        today_merits: 0,
+        daily_goal: 108,
+        daily_progress: 0,
+        level: { title: "初入赛博", motto: "心静自然凉", progress: 0, next_threshold: 100, next_title: "敲击学徒" },
+        settings: {
+          floating_text: "功德 +1",
+          preset_texts: ["功德 +1", "烦恼 -1", "暴富 +1", "Bug -1"],
+          sound_type: "classic",
+          sound_enabled: true,
+          vibrate_enabled: true,
+          auto_tap_bpm: 90,
+          current_nickname: "赛博居士"
+        },
+        leaderboard: [],
+        recent_history: []
+      };
+
+      let pendingTaps = 0;
+      let flushTimer = null;
+      let autoTapTimer = null;
+      let autoTapActive = false;
+
+      // DOM Refs
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 1800);
+      }
+
+      async function api(path, options) {
+        try {
+          const res = await fetch(path, Object.assign({
+            headers: { "Content-Type": "application/json" }
+          }, options || {}));
+          if (!res.ok) {
+            let detail = "请求失败";
+            try {
+              const err = await res.json();
+              if (err && err.detail) detail = err.detail;
+            } catch (_) {}
+            throw new Error(detail);
+          }
+          return await res.json();
+        } catch (err) {
+          showToast(err.message || "网络异常");
+          return null;
+        }
+      }
+
+      // 4. Render Functions
+      function renderAll() {
+        const s = state.settings || {};
+        const total = state.total_merits + pendingTaps;
+        const today = state.today_merits + pendingTaps;
+        const goal = Math.max(1, state.daily_goal || 108);
+        const pct = Math.min(100, Math.round((today * 100) / goal));
+
+        document.getElementById("todayCount").textContent = today.toLocaleString();
+        document.getElementById("totalCount").textContent = total.toLocaleString();
+        document.getElementById("goalRatioText").textContent = today + "/" + goal;
+        document.getElementById("dailyProgressBar").style.width = pct + "%";
+
+        const lvl = state.level || {};
+        document.getElementById("levelShort").textContent = lvl.title || "初入赛博";
+        document.getElementById("rankTitle").textContent = lvl.title || "初入赛博";
+        document.getElementById("rankMotto").textContent = lvl.motto || "心静自然凉";
+        const diff = Math.max(0, (lvl.next_threshold || 0) - total);
+        document.getElementById("nextLevelHint").textContent =
+          lvl.next_title === "已达巅峰"
+            ? "已达赛博巅峰境界"
+            : "距「" + (lvl.next_title || "下一境界") + "」还差 " + diff.toLocaleString();
+
+        document.getElementById("currentTextPreview").textContent = s.floating_text || "功德 +1";
+
+        // Sound icon
+        const soundIcon = document.getElementById("soundIcon");
+        soundIcon.innerHTML = s.sound_enabled
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+
+        // Auto tap UI
+        const bpm = s.auto_tap_bpm || 90;
+        document.getElementById("autoStatusDesc").textContent =
+          (autoTapActive ? "自动敲击中 · " : "已关闭 · ") + bpm + " 次/分钟";
+        const autoBtn = document.getElementById("autoTapBtn");
+        autoBtn.textContent = autoTapActive ? "停止自动" : "开启自动";
+        autoBtn.classList.toggle("active", autoTapActive);
+        document.querySelectorAll("#speedPills .speed-pill").forEach(function (btn) {
+          btn.classList.toggle("active", Number(btn.dataset.bpm) === bpm);
+        });
+
+        // Quick chips
+        const presets = s.preset_texts || ["功德 +1"];
+        const quickChips = document.getElementById("quickChips");
+        quickChips.innerHTML = "";
+        presets.forEach(function (txt) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (txt === s.floating_text ? " active" : "");
+          b.textContent = txt;
+          b.addEventListener("click", function () {
+            updateSettings({ floating_text: txt });
+          });
+          quickChips.appendChild(b);
+        });
+
+        // Manage chips (in Custom tab)
+        const manageChips = document.getElementById("manageChips");
+        manageChips.innerHTML = "";
+        presets.forEach(function (txt, idx) {
+          const wrap = document.createElement("button");
+          wrap.type = "button";
+          wrap.className = "chip" + (txt === s.floating_text ? " active" : "");
+          wrap.innerHTML = "<span></span><span style='opacity:0.75;font-size:14px;'>×</span>";
+          wrap.firstChild.textContent = txt;
+          wrap.addEventListener("click", function (e) {
+            if (e.target === wrap.lastChild) {
+              deletePreset(idx);
+            } else {
+              updateSettings({ floating_text: txt });
+            }
+          });
+          manageChips.appendChild(wrap);
+        });
+
+        // Settings inputs
+        const nickInput = document.getElementById("nicknameInput");
+        if (document.activeElement !== nickInput) {
+          nickInput.value = s.current_nickname || "赛博居士";
+        }
+        const goalInput = document.getElementById("dailyGoalInput");
+        if (document.activeElement !== goalInput) {
+          goalInput.value = state.daily_goal || 108;
+        }
+        document.getElementById("soundTypeSelect").value = s.sound_type || "classic";
+        document.getElementById("vibrateSwitch").classList.toggle("on", Boolean(s.vibrate_enabled));
+
+        renderLeaderboard();
+        renderHistory();
+      }
+
+      function renderLeaderboard() {
+        const list = document.getElementById("boardList");
+        list.innerHTML = "";
+        const board = state.leaderboard || [];
+        board.forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "board-item" + (item.is_self ? " is-self" : "");
+
+          const rankClass = item.rank <= 3 ? " rank-" + item.rank : "";
+          const rankHtml = '<div class="rank-num' + rankClass + '">' + item.rank + "</div>";
+          const selfBadge = item.is_self ? '<span class="self-tag">我</span>' : "";
+          const score = item.is_self ? (item.merits + pendingTaps) : item.merits;
+
+          row.innerHTML =
+            rankHtml +
+            '<div class="board-main">' +
+              '<div class="board-name"><span></span>' + selfBadge + "</div>" +
+              '<div class="board-sub"></div>' +
+            "</div>" +
+            '<div class="board-score">' + score.toLocaleString() + "</div>";
+
+          row.querySelector(".board-name span").textContent = item.nickname;
+          row.querySelector(".board-sub").textContent = item.title + " · " + (item.updated_at || "");
+
+          if (!item.is_self) {
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "del-btn";
+            del.title = "移除";
+            del.innerHTML = "✕";
+            del.addEventListener("click", function () {
+              deleteLeaderboardEntry(item.id);
+            });
+            row.appendChild(del);
+          }
+
+          list.appendChild(row);
+        });
+      }
+
+      function renderHistory() {
+        const container = document.getElementById("historyChart");
+        container.innerHTML = "";
+        const items = state.recent_history || [];
+        const maxVal = Math.max(10, ...items.map(function (x) { return x.count; }));
+        let sum = 0;
+
+        items.forEach(function (item, idx) {
+          const isToday = idx === items.length - 1;
+          const cnt = isToday ? (item.count + pendingTaps) : item.count;
+          sum += cnt;
+          const col = document.createElement("div");
+          col.className = "bar-col" + (isToday ? " today" : "");
+          const h = Math.max(8, Math.round((cnt / maxVal) * 68));
+          col.innerHTML =
+            '<span class="bar-num">' + cnt + "</span>" +
+            '<div class="bar-fill" style="height:' + h + 'px"></div>' +
+            '<span class="bar-label">' + item.label + "</span>";
+          container.appendChild(col);
+        });
+
+        document.getElementById("historySumText").textContent = "近7日共 " + sum.toLocaleString();
+      }
+
+      // 5. Core Tap Logic (Instant Feedback + Batched Sync)
+      const fishStage = document.getElementById("fishStage");
+      const rippleRing = document.getElementById("rippleRing");
+      const floatLayer = document.getElementById("floatLayer");
+      let tapAnimTimer = null;
+
+      function spawnFloatingText(x, y) {
+        const el = document.createElement("div");
+        el.className = "float-text";
+        el.textContent = (state.settings && state.settings.floating_text) || "功德 +1";
+        const jitterX = (Math.random() - 0.5) * 36;
+        el.style.left = (x !== undefined ? x : 124 + jitterX) + "px";
+        el.style.top = (y !== undefined ? y : 72) + "px";
+        floatLayer.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 950);
+      }
+
+      function triggerTap(clientX, clientY) {
+        // Visual animation
+        fishStage.classList.add("tapping");
+        clearTimeout(tapAnimTimer);
+        tapAnimTimer = setTimeout(function () {
+          fishStage.classList.remove("tapping");
+        }, 95);
+
+        rippleRing.classList.remove("animate");
+        void rippleRing.offsetWidth;
+        rippleRing.classList.add("animate");
+
+        let fx, fy;
+        if (typeof clientX === "number" && typeof clientY === "number") {
+          const rect = fishStage.getBoundingClientRect();
+          fx = Math.min(rect.width - 36, Math.max(36, clientX - rect.left));
+          fy = Math.min(rect.height - 60, Math.max(30, clientY - rect.top - 16));
+        }
+        spawnFloatingText(fx, fy);
+
+        // Sound & Vibration
+        const s = state.settings || {};
+        if (s.sound_enabled) {
+          playWoodSound(s.sound_type || "classic");
+        }
+        if (s.vibrate_enabled && navigator.vibrate) {
+          try { navigator.vibrate(14); } catch (_) {}
+        }
+
+        // Optimistic update + batched sync
+        pendingTaps += 1;
+        renderAll();
+        scheduleFlush();
+      }
+
+      function scheduleFlush() {
+        if (flushTimer) return;
+        flushTimer = setTimeout(flushTaps, 450);
+      }
+
+      async function flushTaps() {
+        flushTimer = null;
+        if (pendingTaps <= 0) return;
+        const countToSend = pendingTaps;
+        pendingTaps = 0;
+        const data = await api("/api/tap", {
+          method: "POST",
+          body: JSON.stringify({ count: countToSend })
+        });
+        if (data) {
+          state = data;
+          renderAll();
+        } else {
+          pendingTaps += countToSend;
+        }
+      }
+
+      // Pointer / Keyboard Events on Fish
+      fishStage.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        triggerTap(e.clientX, e.clientY);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.code === "Space" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+          const tapPanelActive = document.getElementById("panel-tap").classList.contains("active");
+          if (tapPanelActive) {
+            e.preventDefault();
+            triggerTap();
+          }
+        }
+      });
+
+      // Auto-Tap Controls
+      function startAutoTap() {
+        stopAutoTap();
+        autoTapActive = true;
+        const bpm = (state.settings && state.settings.auto_tap_bpm) || 90;
+        const intervalMs = Math.max(250, Math.round(60000 / bpm));
+        triggerTap();
+        autoTapTimer = setInterval(function () {
+          triggerTap();
+        }, intervalMs);
+        renderAll();
+      }
+
+      function stopAutoTap() {
+        autoTapActive = false;
+        if (autoTapTimer) {
+          clearInterval(autoTapTimer);
+          autoTapTimer = null;
+        }
+        renderAll();
+      }
+
+      document.getElementById("autoTapBtn").addEventListener("click", function () {
+        if (autoTapActive) stopAutoTap();
+        else startAutoTap();
+      });
+
+      document.querySelectorAll("#speedPills .speed-pill").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const bpm = Number(btn.dataset.bpm);
+          await updateSettings({ auto_tap_bpm: bpm });
+          if (autoTapActive) startAutoTap();
+        });
+      });
+
+      // 6. Settings & CRUD Actions
+      async function updateSettings(patch) {
+        const data = await api("/api/settings", {
+          method: "PUT",
+          body: JSON.stringify(patch)
+        });
+        if (data) {
+          state = data;
+          renderAll();
+        }
+      }
+
+      async function deletePreset(idx) {
+        const data = await api("/api/presets/" + idx, { method: "DELETE" });
+        if (data) {
+          state = data;
+          renderAll();
+          showToast("已删除预设文案");
+        }
+      }
+
+      async function deleteLeaderboardEntry(id) {
+        const data = await api("/api/leaderboard/" + encodeURIComponent(id), { method: "DELETE" });
+        if (data) {
+          state = data;
+          renderAll();
+          showToast("已移除该记录");
+        }
+      }
+
+      document.getElementById("soundToggleBtn").addEventListener("click", function () {
+        const enabled = !(state.settings && state.settings.sound_enabled);
+        updateSettings({ sound_enabled: enabled });
+        showToast(enabled ? "音效已开启" : "音效已静音");
+      });
+
+      document.getElementById("addPresetBtn").addEventListener("click", async function () {
+        const input = document.getElementById("customTextInput");
+        const val = input.value.trim();
+        if (!val) {
+          showToast("请输入悬浮文案");
+          return;
+        }
+        const data = await api("/api/presets", {
+          method: "POST",
+          body: JSON.stringify({ text: val })
+        });
+        if (data) {
+          state = data;
+          input.value = "";
+          renderAll();
+          showToast("已添加并切换文案");
+        }
+      });
+
+      document.getElementById("saveNickBtn").addEventListener("click", async function () {
+        const val = document.getElementById("nicknameInput").value.trim();
+        if (!val) {
+          showToast("法号不能为空");
+          return;
+        }
+        await updateSettings({ current_nickname: val });
+        showToast("法号已更新");
+      });
+
+      document.getElementById("soundTypeSelect").addEventListener("change", async function (e) {
+        const val = e.target.value;
+        await updateSettings({ sound_type: val });
+        if (state.settings.sound_enabled) playWoodSound(val);
+      });
+
+      document.getElementById("saveGoalBtn").addEventListener("click", async function () {
+        const val = parseInt(document.getElementById("dailyGoalInput").value, 10);
+        if (!val || val < 10) {
+          showToast("目标至少为 10");
+          return;
+        }
+        await updateSettings({ daily_goal: val });
+        showToast("每日目标已保存");
+      });
+
+      document.getElementById("vibrateSwitch").addEventListener("click", function () {
+        const next = !(state.settings && state.settings.vibrate_enabled);
+        updateSettings({ vibrate_enabled: next });
+      });
+
+      document.getElementById("resetTodayBtn").addEventListener("click", async function () {
+        await flushTaps();
+        const data = await api("/api/reset-today", { method: "POST" });
+        if (data) {
+          state = data;
+          renderAll();
+          showToast("今日功德已清零");
+        }
+      });
+
+      document.getElementById("addPeerBtn").addEventListener("click", async function () {
+        const nickEl = document.getElementById("newPeerNick");
+        const meritsEl = document.getElementById("newPeerMerits");
+        const nickname = nickEl.value.trim();
+        const merits = parseInt(meritsEl.value, 10) || 0;
+        if (!nickname) {
+          showToast("请输入道友昵称");
+          return;
+        }
+        const data = await api("/api/leaderboard", {
+          method: "POST",
+          body: JSON.stringify({ nickname: nickname, merits: Math.max(0, merits) })
+        });
+        if (data) {
+          state = data;
+          nickEl.value = "";
+          meritsEl.value = "";
+          renderAll();
+          showToast("已加入总功德榜");
+        }
+      });
+
+      // Tab Switching
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          document.querySelectorAll(".tab-panel").forEach(function (p) {
+            p.classList.toggle("active", p.id === "panel-" + target);
+          });
+          if (target === "board") flushTaps();
+        });
+      });
+
+      window.addEventListener("beforeunload", function () {
+        if (pendingTaps > 0 && navigator.sendBeacon) {
+          const blob = new Blob([JSON.stringify({ count: pendingTaps })], { type: "application/json" });
+          navigator.sendBeacon("/api/tap", blob);
+        }
+      });
+
+      // Initial Load
+      (async function init() {
+        const data = await api("/api/state");
+        if (data) {
+          state = data;
+          renderAll();
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Frontend dependencies & build artifacts
+frontend/node_modules/
+frontend/dist/
+
+# PyInstaller build & release outputs
+build/
+release/
+
+# Personal runtime data, wallpapers, wishes & generated micro-apps (NEVER commit!)
+/data/
+/wish_apps/
+/examples/*/data/
+/tools/cloudflared.exe
+
+# Secrets & logs
+.env
+.env.*
+*.log
+*.bak
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

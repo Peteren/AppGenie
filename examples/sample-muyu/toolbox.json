@@ -1,0 +1,31 @@
+{
+  "id": "sample-muyu",
+  "name": "电子木鱼",
+  "short_name": "电子木鱼",
+  "description": "解压赛博电子木鱼：点击敲击发出清脆木鱼音效并飘出「功德 +1」，支持自定义悬浮文案、自动敲击开关与总功德榜。",
+  "version": "1.0.0",
+  "icon": "sparkles",
+  "accent_color": "#EA580C",
+  "category": "wish",
+  "data_dir": "./data",
+  "enabled": true,
+  "auto_start": false,
+  "capabilities": ["mobile-web", "lan-access", "theme-sync"],
+  "widget": {
+    "title": "电子木鱼",
+    "endpoint": "/api/widget",
+    "default_size": "2x2"
+  },
+  "server": {
+    "command": "{python}",
+    "args": ["-m", "uvicorn", "app:app", "--host", "{host}", "--port", "{port}"],
+    "cwd": ".",
+    "env": {},
+    "port": 8807,
+    "host": "0.0.0.0",
+    "health_path": "/api/health",
+    "desktop_path": "/",
+    "mobile_path": "/",
+    "extra_links": []
+  }
+}

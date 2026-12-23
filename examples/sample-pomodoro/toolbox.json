@@ -1,0 +1,31 @@
+{
+  "id": "sample-pomodoro",
+  "name": "番茄钟",
+  "short_name": "番茄钟",
+  "description": "极简手机番茄钟：支持 25 分钟专注 / 5 分钟休息倒计时、开始暂停重置、离线提示音与今日完成番茄统计，支持桌面小组件。",
+  "version": "1.0.0",
+  "icon": "sparkles",
+  "accent_color": "#E11D48",
+  "category": "wish",
+  "data_dir": "./data",
+  "enabled": true,
+  "auto_start": false,
+  "capabilities": ["mobile-web", "lan-access", "theme-sync"],
+  "widget": {
+    "title": "番茄钟",
+    "endpoint": "/api/widget",
+    "default_size": "2x2"
+  },
+  "server": {
+    "command": "{python}",
+    "args": ["-m", "uvicorn", "app:app", "--host", "{host}", "--port", "{port}"],
+    "cwd": ".",
+    "env": {},
+    "port": 8806,
+    "host": "0.0.0.0",
+    "health_path": "/api/health",
+    "desktop_path": "/",
+    "mobile_path": "/",
+    "extra_links": []
+  }
+}

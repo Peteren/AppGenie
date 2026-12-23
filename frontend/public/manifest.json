@@ -1,0 +1,15 @@
+{
+  "name": "我的工具箱 · MyAppMG",
+  "short_name": "我的工具箱",
+  "start_url": "/tb-home",
+  "display": "standalone",
+  "background_color": "#F5F2EB",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/tb-favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

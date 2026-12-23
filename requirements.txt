@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+httpx
+pydantic
+psutil
+qrcode
+pillow
+pywebview
+pystray
+pyinstaller

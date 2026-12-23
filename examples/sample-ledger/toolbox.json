@@ -1,0 +1,31 @@
+{
+  "id": "sample-ledger",
+  "name": "随手记账",
+  "short_name": "随手记账",
+  "description": "极简手机随手记账小工具：快速录入金额、分类与备注，展示本月总支出、分类占比与明细列表，并支持桌面小组件。",
+  "version": "1.0.0",
+  "icon": "sparkles",
+  "accent_color": "#2E8B57",
+  "category": "wish",
+  "data_dir": "./data",
+  "enabled": true,
+  "auto_start": false,
+  "capabilities": ["mobile-web", "lan-access", "theme-sync"],
+  "widget": {
+    "title": "随手记账",
+    "endpoint": "/api/widget",
+    "default_size": "2x2"
+  },
+  "server": {
+    "command": "{python}",
+    "args": ["-m", "uvicorn", "app:app", "--host", "{host}", "--port", "{port}"],
+    "cwd": ".",
+    "env": {},
+    "port": 8805,
+    "host": "0.0.0.0",
+    "health_path": "/api/health",
+    "desktop_path": "/",
+    "mobile_path": "/",
+    "extra_links": []
+  }
+}

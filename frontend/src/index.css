@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+/* =========================================================
+   MyAppMG Unified Design System v1
+   Light: Warm Paper Editorial
+   Dark:  Deep Slate
+   ========================================================= */
+:root {
+  --canvas: #F5F2EB;
+  --surface: #FCFAF6;
+  --surface-subtle: #EFECE4;
+  --surface-hover: #E9E4D8;
+  --border: #E5DEC9;
+  --border-strong: #D4CBB4;
+  --ink: #1F1D1A;
+  --ink-secondary: #6B655C;
+  --ink-muted: #9A9389;
+  --accent: #4F46E5;
+  --accent-soft: rgba(79, 70, 229, 0.11);
+  --success: #16A34A;
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --warn: #D97706;
+  --warn-soft: rgba(217, 119, 6, 0.12);
+  --danger: #DC2626;
+  --danger-soft: rgba(220, 38, 38, 0.12);
+  --shadow-card: 0 1px 3px rgba(31, 29, 26, 0.05), 0 4px 12px rgba(31, 29, 26, 0.03);
+}
+
+html.theme-dark {
+  --canvas: #0F1117;
+  --surface: #181B24;
+  --surface-subtle: #202431;
+  --surface-hover: #282D3D;
+  --border: #2A2F3D;
+  --border-strong: #3B4254;
+  --ink: #F3F4F6;
+  --ink-secondary: #9CA3AF;
+  --ink-muted: #6B7280;
+  --accent: #6366F1;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --success: #22C55E;
+  --success-soft: rgba(34, 197, 94, 0.16);
+  --warn: #F59E0B;
+  --warn-soft: rgba(245, 158, 11, 0.16);
+  --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  min-height: 100dvh;
+  margin: 0;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Strictly prevent iOS Safari auto-zoom on form focus (<16px triggers zoom & viewport jump!) */
+@media (max-width: 767px) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+.ui-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Frosted Glassmorphism Bars (Topbar, Bottom Tab Bar, Sidebar) */
+.ui-glass-bar {
+  background-color: rgba(252, 250, 246, 0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-color: rgba(229, 222, 201, 0.65);
+}
+html.theme-dark .ui-glass-bar {
+  background-color: rgba(24, 27, 36, 0.72);
+  border-color: rgba(59, 66, 84, 0.6);
+}
+
+/* Readable Frosted Content Sheet over custom wallpapers */
+.ui-glass-sheet {
+  background-color: rgba(245, 242, 235, 0.84);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(229, 222, 201, 0.7);
+  border-radius: 22px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+html.theme-dark .ui-glass-sheet {
+  background-color: rgba(15, 17, 23, 0.82);
+  border: 1px solid rgba(59, 66, 84, 0.65);
+}
+
+/* iOS Folder frosted bubble */
+.ios-folder-bubble {
+  background-color: rgba(252, 250, 246, 0.48);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+html.theme-dark .ios-folder-bubble {
+  background-color: rgba(30, 34, 46, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+@keyframes icon-wiggle {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+.animate-wiggle {
+  animation: icon-wiggle 240ms ease-in-out infinite;
+}
+
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-vinyl-spin {
+  animation: vinyl-spin 12s linear infinite;
+}
+
+.ui-subtle {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.ui-input {
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.ui-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Safe area for mobile bottom tab bar */
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@keyframes wishBoostFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.75) rotate(-4deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -56px) scale(0.95) rotate(-3deg);
+  }
+}
+
+@keyframes wishBoostShake {
+  0%, 100% { transform: translateX(0) scale(1); }
+  20% { transform: translateX(-3px) rotate(-1.5deg) scale(1.03); }
+  45% { transform: translateX(3px) rotate(1.5deg) scale(1.04); }
+  70% { transform: translateX(-2px) rotate(-1deg) scale(1.02); }
+}
+
+.wish-boost-float {
+  animation: wishBoostFloat 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wish-boost-shake {
+  animation: wishBoostShake 260ms ease-in-out;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.45);
+}
