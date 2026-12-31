@@ -1,11 +1,58 @@
 from __future__ import annotations
 
 import io
+import re
+import shutil
 import socket
+import subprocess
+import sys
+import time
 from typing import List
 
 import psutil
 import qrcode
+
+_TS_CACHE: tuple[float, str] = (0.0, "")
+_TS_URL_RE = re.compile(r"https://[a-z0-9.-]+\.ts\.net(?::\d+)?", re.I)
+
+
+def get_tailscale_serve_url() -> str:
+    """Detect an active `tailscale serve` HTTPS URL pointing to local port 9000 (cached 15s)."""
+    global _TS_CACHE
+    now = time.monotonic()
+    if (now - _TS_CACHE[0]) < 15.0:
+        return _TS_CACHE[1]
+
+    exe = shutil.which("tailscale")
+    if not exe and sys.platform == "win32":
+        cand = r"C:\Program Files\Tailscale\tailscale.exe"
+        import os
+        if os.path.isfile(cand):
+            exe = cand
+    if not exe:
+        _TS_CACHE = (now, "")
+        return ""
+
+    url = ""
+    try:
+        flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        out = subprocess.check_output(
+            [exe, "serve", "status"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=2.5,
+            creationflags=flags,
+        )
+        m = _TS_URL_RE.search(out)
+        if m:
+            url = m.group(0).rstrip("/")
+    except Exception:
+        url = ""
+
+    _TS_CACHE = (now, url)
+    return url
 
 
 def get_lan_ips() -> List[str]:

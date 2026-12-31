@@ -41,7 +41,7 @@ class GlobalSettings(BaseModel):
     preferred_ip: str = ""
     auto_open_browser: bool = True
     show_offline_tools_on_mobile: bool = True
-    auto_tunnel: bool = True
+    auto_tunnel: bool = False
     wallpaper_ver: str = ""
     wallpaper_desktop_ver: str = ""
     wallpaper_mobile_ver: str = ""

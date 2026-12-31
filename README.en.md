@@ -7,7 +7,7 @@
 
 [简体中文](./README.md) · **English** · [日本語](./README.ja.md)
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
+[![Version](https://img.shields.io/badge/version-v1.1.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square)](https://react.dev/)
@@ -46,7 +46,7 @@ When building small tools or casual games with AI, a few frustrations always pop
 | **✨ AI App Wish Pool** | • Make a wish from your phone or PC with a single sentence — **reference images & hand-drawn sketches supported**<br>• Built-in **100-idea inspiration pool** (70 practical daily tools + 30 casual mini-games), showing 5 random picks with one-tap shuffle<br>• Fully automated pipeline: **AI Coding → 8-Point Spec Validation → Auto Self-Heal on Error → Port Allocation & Hot Deploy**<br>• Full lifecycle management: **incremental AI iteration**, **multi-version snapshot rollback**, **one-tap AI Bug Fix**, quick rename/recolor, ZIP export/import, and per-app data backup/reset<br>• Fun anime-style *"Tap to Boost AI"* mini-toy button while waiting (with automatic anti-misclick shield on completion) |
 | **📱 4×7 Multi-Screen Mobile Desktop** | • Add/remove up to **8 desktop screens**, long-press icons for smooth spring-animated drag & drop, cross-screen dragging, and 2×2 glass folders<br>• **Declarative Widget Framework**: `1×2 / 1×4 / 2×2 / 2×4` widget sizes with top-left anchored resizing<br>• Mobile-first anti-zoom protection, instant offline loading, Warm Paper Light / Deep Slate Dark themes, custom wallpapers & frosted glass UI |
 | **🖥️ Unified Desktop Console** | • Fixed left sidebar + native Windows desktop window (`pywebview`) + system tray + Windows startup support<br>• One-click start/stop/restart all hosted micro-apps, live runtime logs, and quick folder access<br>• Import any third-party project folder or `.zip` package following `toolbox.json` |
-| **🌐 Single-Port Proxy & Remote HTTPS** | • **Single-port reverse proxy (`:9000`)**: no matter how many micro-apps you generate, your phone only ever needs one URL — zero extra firewall rules<br>• One-click **Cloudflare Quick Tunnel (HTTPS)** so you can wish for and use all your apps from anywhere outside your home Wi-Fi<br>• Optional **Public Tunnel PIN Gate** (zero password on home LAN/localhost; PIN-protected over public tunnel) |
+| **🌐 Single-Port Proxy & Remote HTTPS** | • **Single-port reverse proxy (`:9000`)**: no matter how many micro-apps you generate, your phone only ever needs one URL — zero extra firewall rules<br>• **Auto-detects Tailscale Fixed HTTPS (Recommended)**: permanent private HTTPS domain accessible only by your own signed-in devices — zero DNS wait & instant mobile camera HTTPS<br>• Also keeps one-click **Cloudflare Quick Tunnel (HTTPS)** as fallback, with optional **Public Tunnel PIN Gate** (exempt on LAN / localhost / Tailscale) |
 
 ---
 
@@ -61,17 +61,18 @@ When building small tools or casual games with AI, a few frustrations always pop
 
 ---
 
-## 🎨 3 Built-in Sample Micro-Apps
+## 🎨 4 Built-in Sample Micro-Apps
 
-The `examples/` directory ships with **3 clean sample micro-apps generated directly by the App Wish Pool** (auto-loaded on first launch with zero personal data, each including a live desktop widget):
+The `examples/` directory ships with **4 clean sample micro-apps generated directly by the App Wish Pool** (auto-loaded on first launch with zero personal data, each including a live desktop widget):
 
-![3 Built-in Sample Micro-Apps](./docs/images/examples-showcase.jpg)
+![Built-in Sample Micro-Apps](./docs/images/examples-showcase.jpg)
 
 | Sample App | Directory | Highlights | Default Port |
 | --- | --- | --- | :---: |
 | **📒 Quick Ledger (随手记账)** | [`examples/sample-ledger`](./examples/sample-ledger) | Minimal mobile expense tracker with categories, monthly total, breakdown bars, and a live home-screen widget | `:8805` |
 | **🍅 Pomodoro Timer (番茄钟)** | [`examples/sample-pomodoro`](./examples/sample-pomodoro) | 25m focus / 5m break countdown, offline Web Audio chime, daily stats & 7-day trend chart, plus quick-action widget | `:8806` |
 | **🪵 Cyber Wooden Fish (电子木鱼)** | [`examples/sample-muyu`](./examples/sample-muyu) | Stress-relief wooden fish tapper with crisp synthesized sound, floating "+1 Merit" text, auto-tap mode, and merit leaderboard | `:8807` |
+| **💎 QQShow Simulator (QQ秀模拟器)** | [`examples/qqshow-simulator`](./examples/qqshow-simulator) · [Standalone Repo](https://github.com/Peteren/QQShow-Simulator) | Classic 2004–2015 QQ Show paper-doll dress-up with 1,300+ retro assets, Red Diamond LV8 free try-on, album/group photo, classic profile cards & 70 toggleable icons (wished & iterated to v21!) | `:8808` |
 
 ---
 
@@ -146,6 +147,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_exe.ps1
 
 Then double-click `release\MyAppMG\MyAppMG.exe` to run silently in your system tray.
 
+### Option 3: Permanent Private HTTPS with Tailscale (Recommended ⭐)
+
+Unlike free temporary Cloudflare tunnels (which rotate URLs on every restart and can suffer DNS propagation delays), **Tailscale** gives you a **permanent, private HTTPS URL** accessible only by your own devices:
+
+1. Install [Tailscale](https://tailscale.com/download) on both your home PC and your phone, and sign in with the **same account**.
+2. On your home PC, run once:
+   ```bash
+   tailscale serve --bg 9000
+   ```
+   This exposes AppGenie permanently at `https://<machine>.<tailnet>.ts.net/`. *(Enable HTTPS Certificates in the Tailscale admin console if prompted.)*
+3. Turn on Tailscale on your phone and open that URL — instant HTTPS, mobile camera support, and "Add to Home Screen" ready!
+4. AppGenie **automatically detects** `tailscale serve` (priority: **Tailscale HTTPS > Cloudflare Quick Tunnel > LAN HTTP**). The public tunnel PIN gate only applies to Cloudflare public tunnels, keeping Tailscale private VPN access frictionless.
+
 ---
 
 ## 📚 Developer Guides
@@ -156,6 +170,11 @@ Then double-click `release\MyAppMG\MyAppMG.exe` to run silently in your system t
 ---
 
 ## 🏷️ Release Notes
+
+### v1.1.0
+- Added built-in **QQShow Simulator** ([`examples/qqshow-simulator`](./examples/qqshow-simulator), standalone repo: [Peteren/QQShow-Simulator](https://github.com/Peteren/QQShow-Simulator)).
+- Added automatic **Tailscale Serve HTTPS detection** (`Tailscale HTTPS > Cloudflare Quick Tunnel > LAN HTTP`).
+- Improved Cloudflare tunnel diagnostics (DoH probe, persistent preferred IP & PIN settings, manual-by-default tunnel toggle), fixed standalone child window close handling, and unified `embed=1` proxy routing.
 
 ### v1.0.0
 - Initial open-source release featuring the AI App Wish Pool, 4×7 multi-screen mobile widget desktop, single-port reverse proxy with optional Cloudflare HTTPS tunnel & PIN gate, standalone Windows desktop app, and 3 built-in AI-generated sample micro-apps.

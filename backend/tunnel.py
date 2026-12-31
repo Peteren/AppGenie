@@ -16,7 +16,8 @@ import psutil
 
 from .config import ROOT_DIR
 
-URL_RE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
+URL_RE = re.compile(r"https://([a-z0-9-]+)\.trycloudflare\.com")
+RESERVED_SUBDOMAINS = {"api", "www", "developers", "docs", "dash"}
 
 
 def find_cloudflared() -> Optional[str]:
@@ -37,7 +38,9 @@ class ManagedTunnel:
     port: int
     proc: subprocess.Popen
     public_url: str = ""
+    registered: bool = False
     error: str = ""
+    logs: list[str] = field(default_factory=list)
     started_at: float = field(default_factory=time.time)
 
 
@@ -60,6 +63,11 @@ class TunnelManager:
                 return ""
             return t.public_url
 
+    def is_registered(self, key: str) -> bool:
+        with self._lock:
+            t = self._tunnels.get(key)
+            return bool(t and t.proc.poll() is None and t.registered)
+
     def get_status(self, key: str) -> dict:
         with self._lock:
             t = self._tunnels.get(key)
@@ -78,10 +86,19 @@ class TunnelManager:
             for line in iter(pipe.readline, ""):
                 if not line:
                     break
+                text = line.strip()
+                if text:
+                    mt.logs.append(text)
+                    if len(mt.logs) > 40:
+                        mt.logs = mt.logs[-40:]
                 if not mt.public_url:
-                    m = URL_RE.search(line)
-                    if m:
-                        mt.public_url = m.group(0)
+                    for m in URL_RE.finditer(text):
+                        sub = m.group(1).lower()
+                        if sub not in RESERVED_SUBDOMAINS and len(sub) >= 6:
+                            mt.public_url = m.group(0)
+                            break
+                if "Registered tunnel connection" in text:
+                    mt.registered = True
         except Exception:
             pass
         finally:
@@ -104,7 +121,7 @@ class TunnelManager:
 
         creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         proc = subprocess.Popen(
-            [exe, "tunnel", "--url", f"http://127.0.0.1:{port}", "--no-autoupdate"],
+            [exe, "tunnel", "--url", f"http://127.0.0.1:{port}", "--protocol", "http2", "--no-autoupdate"],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -121,13 +138,19 @@ class TunnelManager:
 
         deadline = time.time() + timeout_sec
         while time.time() < deadline:
-            if mt.public_url:
+            if mt.public_url and mt.registered:
+                # Brief settle so Cloudflare edge publishes the DNS record before first lookup
+                # (prevents Windows DNS from caching a premature NXDOMAIN!)
+                await asyncio.sleep(2.0)
                 return mt.public_url
             if proc.poll() is not None:
-                mt.error = f"cloudflared 异常退出 ({proc.returncode})"
+                tail = mt.logs[-1] if mt.logs else ""
+                mt.error = f"cloudflared 异常退出 ({proc.returncode}){': ' + tail if tail else ''}"
                 raise RuntimeError(mt.error)
             await asyncio.sleep(0.25)
 
+        if mt.public_url:
+            return mt.public_url
         mt.error = "获取 Cloudflare 隧道地址超时，请检查网络连接"
         raise TimeoutError(mt.error)
 

@@ -154,6 +154,8 @@ class DesktopShell:
                 webbrowser.open(LOCAL_URL)
             return
 
+        from backend import main as _tb_main
+        _tb_main._on_focus_main_window = self.show_window
         self.start_backend()
         self.start_tray()
 

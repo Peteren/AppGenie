@@ -34,6 +34,8 @@ export const api = {
   openWindow: (id) => req(`/tb-api/plugins/${id}/open-window`, { method: 'POST' }),
   openFolder: (id, target = 'project') => req(`/tb-api/plugins/${id}/open-folder?target=${target}`, { method: 'POST' }),
   enableTunnel: () => req('/tb-api/tunnel/enable', { method: 'POST' }),
+  restartTunnel: () => req('/tb-api/tunnel/restart', { method: 'POST' }),
+  probeTunnel: () => req('/tb-api/tunnel/probe'),
   disableTunnel: () => req('/tb-api/tunnel/disable', { method: 'POST' }),
   uploadWallpaper: (data_url, scope = 'mobile') => req('/tb-api/settings/wallpaper', { method: 'POST', body: JSON.stringify({ data_url, scope }) }),
   clearWallpaper: (scope = 'mobile') => req(`/tb-api/settings/wallpaper?scope=${encodeURIComponent(scope)}`, { method: 'DELETE' }),

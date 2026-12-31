@@ -7,7 +7,7 @@
 
 [简体中文](./README.md) · [English](./README.en.md) · **日本語**
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
+[![Version](https://img.shields.io/badge/version-v1.1.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square)](https://react.dev/)
@@ -46,7 +46,7 @@ AIでちょっとした便利ツールやミニゲームを作るとき、こん
 | **✨ AI App 願いの泉** | • スマホ／PCから一言でアプリ生成。**参考画像や手描きスケッチの添付**にも対応<br>• **100種類のアイデア集**を内蔵（実用ツール70種＋ミニゲーム30種）。毎回ランダムに5件表示＆ワンタップで入れ替え<br>• 完全自動パイプライン：**AI開発 → 8項目仕様チェック → 失敗時のAI自動修復 → ポート割当＆自動デプロイ**<br>• ライフサイクル管理：**追加改修（イテレーション）**、**複数バージョンのスナップショット復元**、**ワンタップAIバグ修正**、名前・テーマ色変更、ZIPエクスポート／インポート、データバックアップ＆初期化<br>• 生成待ち時間に遊べる二次元ネタ風「⚡ AI様を加速する」ボタン付き（完了時の誤タップ防止シールド搭載） |
 | **📱 スマホ 4×7 マルチ画面ホーム** | • 最大 **8画面** の自由な増減、長押しによる滑らかなドラッグ＆ドロップ並べ替え、画面またぎ移動、2×2 すりガラスフォルダに対応<br>• **宣言的ウィジェット基盤**：`1×2 / 1×4 / 2×2 / 2×4` の4サイズと左上固定リサイズに対応<br>• モバイル誤ズーム防止、オフライン高速起動、ライト／ダーク2テーマ、カスタム壁紙＆すりガラスUI |
 | **🖥️ PC版統合管理画面** | • 固定左サイドバー ＋ Windows ネイティブウィンドウ（`pywebview`）＋ トレイ常駐 ＋ Windows 自動起動対応<br>• 全ミニアプリの一括起動／停止／再起動、リアルタイムログ確認、フォルダ一発オープン<br>• `toolbox.json` 仕様に準拠した外部プロジェクトフォルダや `.zip` パッケージのワンクリック導入 |
-| **🌐 単一ポート＆リモートHTTPS** | • **単一ポート（`:9000`）リバースプロキシ**：アプリを何個増やしてもスマホのアクセス先は1つだけ。ファイアウォール設定不要<br>• ワンクリックで **Cloudflare Quick Tunnel（HTTPS）** を起動し、外出先からも自宅のAIにお願い＆全アプリを利用可能<br>• 公開トンネル用の **オプションPINロック**（自宅Wi-Fiやローカルはパスワード不要、外部公開URLのみロック） |
+| **🌐 単一ポート＆リモートHTTPS** | • **単一ポート（`:9000`）リバースプロキシ**：アプリを何個増やしてもスマホのアクセス先は1つだけ。ファイアウォール設定不要<br>• **Tailscale 固定 HTTPS の自動検出（推奨）**：ずっと変わらない専用HTTPSドメイン＆自分だけのプライベートVPN接続で、DNS待ちゼロ・スマホカメラも即利用可能<br>• ワンクリックの **Cloudflare Quick Tunnel（HTTPS）** もバックアップとして保持。公開トンネル用 **PINロック**（LAN／ローカル／Tailscaleは免除） |
 
 ---
 
@@ -61,17 +61,18 @@ AIでちょっとした便利ツールやミニゲームを作るとき、こん
 
 ---
 
-## 🎨 すぐに試せる3つのサンプルミニアプリ
+## 🎨 すぐに試せる4つのサンプルミニアプリ
 
-`examples/` フォルダには、**願いの泉のAIで自動生成したクリーンなサンプル3本**を同梱しています（初回起動時に自動読み込み・個人データなし・すべてウィジェット対応）：
+`examples/` フォルダには、**願いの泉のAIで自動生成したクリーンなサンプル4本**を同梱しています（初回起動時に自動読み込み・個人データなし・すべてウィジェット対応）：
 
-![3つの内蔵サンプルミニアプリ](./docs/images/examples-showcase.jpg)
+![内蔵サンプルミニアプリ](./docs/images/examples-showcase.jpg)
 
 | サンプルアプリ | ディレクトリ | 特徴 | デフォルトポート |
 | --- | --- | --- | :---: |
 | **📒 かんたん家計簿（随手记账）** | [`examples/sample-ledger`](./examples/sample-ledger) | 金額・カテゴリ・メモを素早く記録。今月の合計支出・カテゴリ割合・明細一覧とホーム画面ウィジェットに対応 | `:8805` |
 | **🍅 ポモドーロタイマー（番茄钟）** | [`examples/sample-pomodoro`](./examples/sample-pomodoro) | 25分集中／5分休憩カウントダウン、オフライン Web Audio 通知音、今日の達成数＆7日間推移グラフ、ウィジェット対応 | `:8806` |
 | **🪵 電子木魚（电子木鱼）** | [`examples/sample-muyu`](./examples/sample-muyu) | タップで心地よい木魚音＆「功徳 +1」が舞うストレス解消ツール。カスタム表示文言・自動タップ・累計功徳ボード付き | `:8807` |
+| **💎 QQ秀シミュレーター（QQ秀模拟器）** | [`examples/qqshow-simulator`](./examples/qqshow-simulator) · [独立リポジトリ](https://github.com/Peteren/QQShow-Simulator) | 2004–2015年のクラシックQQ秀を再現。1,300+素材・紅ダイヤLV8試着・アルバム＆合成写真・名刺カード＆70種アイコン点灯（v21まで連続イテレーション） | `:8808` |
 
 ---
 
@@ -146,6 +147,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_exe.ps1
 
 完了後、`release\MyAppMG\MyAppMG.exe` をダブルクリックするだけで起動できます。
 
+### 方法3：Tailscale で固定 HTTPS リモートアクセス（強くおすすめ ⭐）
+
+毎回URLが変わる無料の Cloudflare 臨時トンネルとは異なり、**Tailscale** を使うと**ずっと変わらない自分専用のプライベート HTTPS ドメイン**が無料で手に入ります：
+
+1. 自宅PCとスマホの両方に [Tailscale](https://tailscale.com/download) をインストールし、**同じアカウント**でログインします。
+2. 自宅PCで一度だけ以下を実行します：
+   ```bash
+   tailscale serve --bg 9000
+   ```
+   `https://<マシン名>.<tailnet>.ts.net/` の固定HTTPS URLが発行されます。（必要であれば管理画面で HTTPS Certificates を有効化してください。）
+3. スマホで Tailscale をオンにして上記URLを開くだけで、外出先からも即HTTPS接続＆カメラ利用が可能です。
+4. AppGenie は `tailscale serve` を**自動検出**します（優先順位：**Tailscale HTTPS > Cloudflare トンネル > LAN HTTP**）。公開トンネル用PINは Cloudflare 公開時のみ適用され、Tailscale プライベート接続では不要です。
+
 ---
 
 ## 📚 開発者向けドキュメント
@@ -156,6 +170,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_exe.ps1
 ---
 
 ## 🏷️ リリース履歴
+
+### v1.1.0
+- サンプルアプリに **QQ秀シミュレーター** を追加（[`examples/qqshow-simulator`](./examples/qqshow-simulator)、独立リポジトリ：[Peteren/QQShow-Simulator](https://github.com/Peteren/QQShow-Simulator)）。
+- **Tailscale Serve 固定HTTPSの自動検出**に対応（`Tailscale HTTPS > Cloudflare トンネル > LAN HTTP`）。
+- Cloudflare トンネル診断・DoH確認・IP/PIN設定保持・手動起動デフォルト化、独立子ウィンドウのクローズ修正、全プラグイン `embed=1` プロキシ統一を反映。
 
 ### v1.0.0
 - 初回オープンソース公開：AI App 願いの泉、スマホ 4×7 マルチ画面ウィジェットホーム、単一ポートプロキシ＆Cloudflare HTTPSトンネル／PINロック、Windows 独立デスクトップ版、AI生成サンプルミニアプリ3種を収録。

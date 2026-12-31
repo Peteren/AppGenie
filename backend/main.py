@@ -28,7 +28,7 @@ from .models import (
     UpdatePluginRequest,
     UpdateSettingsRequest,
 )
-from .network import generate_qr_png, get_lan_ips, get_preferred_ip, is_hyperv_nat_ip
+from .network import generate_qr_png, get_lan_ips, get_preferred_ip, get_tailscale_serve_url, is_hyperv_nat_ip
 from .process_manager import ProcessManager
 from .proxy import close_proxy_client, proxy_http_request
 from .registry import PluginRegistry, calc_dir_size_bytes
@@ -40,6 +40,7 @@ registry = PluginRegistry()
 pm = ProcessManager()
 tm = TunnelManager()
 wpm = WishPoolManager()
+_on_focus_main_window = None
 
 ACTIVE_APP_COOKIE = "myappmg_active_app"
 TOOLBOX_RESERVED_PREFIXES = ("/tb-api", "/tb-assets", "/tb-home", "/tb-favicon.png", "/go/")
@@ -161,7 +162,11 @@ async def active_app_proxy_middleware(request: Request, call_next):
             if request.cookies.get(PIN_COOKIE) != _pin_token(pin):
                 if path.startswith("/tb-api/") or path.startswith("/api/"):
                     return Response(content='{"detail":"需要 PIN 码验证"}', status_code=401, media_type="application/json")
-                return HTMLResponse(_render_pin_gate_html(cfg.toolbox_name), status_code=401)
+                return HTMLResponse(
+                    _render_pin_gate_html(cfg.toolbox_name),
+                    status_code=200,
+                    headers={"Cache-Control": "no-store"},
+                )
 
     # Never intercept Toolbox's own reserved routes
     if any(path == p or path.startswith(p) for p in TOOLBOX_RESERVED_PREFIXES) or path == "/manifest.json":
@@ -205,16 +210,18 @@ def _build_tool_urls(plugin: PluginConfig, lan_ip: str, theme: str) -> dict:
     toolbox_lan = f"http://{lan_ip}:{SERVER_PORT}"
     toolbox_local = f"http://127.0.0.1:{SERVER_PORT}"
     toolbox_tunnel = tm.get_url("toolbox")
+    toolbox_tailscale = get_tailscale_serve_url()
     d_path = plugin.server.desktop_path or "/"
     m_path = plugin.server.mobile_path or "/"
-    q_local = urlencode({"toolbox": f"{toolbox_local}/tb-home", "theme": theme})
+    q_local = urlencode({"toolbox": f"{toolbox_local}/tb-home?win=1", "theme": theme})
 
     def _join(base: str, path: str, query: str) -> str:
         sep = "&" if "?" in path else "?"
         return f"{base}{path}{sep}{query}"
 
-    # Mobile & tunnel URLs route through Toolbox's single-port /go/{id} reverse proxy!
-    proxy_base = toolbox_tunnel or toolbox_lan
+    # Mobile & HTTPS URLs route through Toolbox's single-port /go/{id} reverse proxy!
+    # Priority: permanent Tailscale HTTPS > temporary Cloudflare tunnel > LAN HTTP
+    proxy_base = toolbox_tailscale or toolbox_tunnel or toolbox_lan
     proxy_q = urlencode({"theme": theme, "path": m_path})
     mobile_proxy_url = f"{proxy_base}/go/{plugin.id}?{proxy_q}"
 
@@ -251,8 +258,70 @@ async def favicon():
     return Response(status_code=404)
 
 
+def _close_window_by_title_token(token: str, retries: int = 8) -> bool:
+    """Close a standalone Edge/Chrome --app= child window cleanly using Win32 WM_CLOSE."""
+    if sys.platform != "win32" or not token:
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    WM_CLOSE = 0x0010
+    EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    for _ in range(retries):
+        matched: list[int] = []
+
+        def _cb(hwnd, _lparam):
+            if user32.IsWindowVisible(hwnd):
+                length = user32.GetWindowTextLengthW(hwnd)
+                if length > 0:
+                    buf = ctypes.create_unicode_buffer(length + 1)
+                    user32.GetWindowTextW(hwnd, buf, length + 1)
+                    if token in buf.value:
+                        matched.append(hwnd)
+            return True
+
+        user32.EnumWindows(EnumWindowsProc(_cb), 0)
+        if matched:
+            for hwnd in matched:
+                user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
+            return True
+        time.sleep(0.12)
+    return False
+
+
 @app.get("/tb-home")
-async def toolbox_home():
+async def toolbox_home(win: int = Query(0)):
+    if win == 1:
+        tok = f"__MYAPPMG_CLOSE_{int(time.time() * 1000)}_{os.getpid()}__"
+
+        def _close_and_focus():
+            time.sleep(0.18)
+            _close_window_by_title_token(tok)
+            if callable(_on_focus_main_window):
+                try:
+                    _on_focus_main_window()
+                except Exception:
+                    pass
+
+        import threading
+        threading.Thread(target=_close_and_focus, daemon=True).start()
+
+        html = (
+            "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>{tok}</title>"
+            "<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;"
+            "background:#F5F2EB;color:#1F1D1A;font-family:-apple-system,'Microsoft YaHei UI',sans-serif;text-align:center;}"
+            "button{margin-top:12px;padding:8px 18px;border:none;border-radius:10px;background:#4F46E5;color:#fff;cursor:pointer;font-size:13px;}</style>"
+            "</head><body><div><p style='margin:0;font-size:14px;font-weight:600;'>已返回我的工具箱</p>"
+            "<p style='margin:6px 0 0;font-size:12px;color:#6B655C;'>正在关闭当前窗口...</p>"
+            f"<button onclick=\"fetch('/tb-api/close-window?tok={tok}',{{method:'POST'}});try{{window.close();}}catch(e){{}}\">关闭此窗口</button></div>"
+            "<script>try{window.close();}catch(e){}</script></body></html>"
+        )
+        return HTMLResponse(content=html, headers={"Cache-Control": "no-store"})
+
     html = (
         "<!doctype html><html><head><meta charset='utf-8'></head><body><script>"
         "try{if(window.parent&&window.parent!==window&&window.parent.__MYAPPMG_SHELL__){"
@@ -260,7 +329,7 @@ async def toolbox_home():
         "catch(e){window.location.replace('/');}"
         "</script></body></html>"
     )
-    resp = HTMLResponse(content=html)
+    resp = HTMLResponse(content=html, headers={"Cache-Control": "no-store"})
     resp.delete_cookie(ACTIVE_APP_COOKIE, path="/")
     return resp
 
@@ -291,15 +360,20 @@ async def go_to_plugin(
     use_theme = theme if theme in ("light", "dark") else settings.theme
     target_path = path if path.startswith("/") else f"/{path}"
 
-    # For single-page Wish Apps embedded in the mobile Toolbox iframe:
-    # Serve the proxied 200 HTML directly on /go/{id} (ZERO 302-to-'/' WebKit same-URL iframe blank screen & ZERO Set-Cookie race!)
-    if embed == 1 and plugin.category == "wish":
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme or "http"
+    is_https = proto.lower() == "https"
+
+    # For embedded Toolbox iframe sessions (ALL plugins: BookMG, MusicMG, Douban, Wish Apps):
+    # Serve the proxied 200 HTML directly on /go/{id} with no-store caching!
+    # Eliminates 302-to-'/' same-URL iframe races on Cloudflare HTTPS Tunnel & iOS WebKit
+    # that caused the App Plaza to reload inside the iframe.
+    if embed == 1:
         resp = await proxy_http_request(request, plugin.server.port, override_path=target_path)
-        resp.set_cookie(ACTIVE_APP_COOKIE, plugin.id, path="/", samesite="lax")
+        resp.headers["Cache-Control"] = "no-store"
+        resp.set_cookie(ACTIVE_APP_COOKIE, plugin.id, path="/", samesite="lax", secure=is_https)
         return resp
 
     # Determine public origin (respect X-Forwarded-Proto from Cloudflare tunnel)
-    proto = request.headers.get("x-forwarded-proto") or request.url.scheme or "http"
     host = request.headers.get("host") or f"127.0.0.1:{SERVER_PORT}"
     origin = f"{proto}://{host}"
 
@@ -315,12 +389,36 @@ async def go_to_plugin(
     redirect_url = f"{target_path}{sep}{qs}"
 
     resp = RedirectResponse(url=redirect_url, status_code=302)
-    resp.set_cookie(ACTIVE_APP_COOKIE, plugin.id, path="/", samesite="lax")
+    resp.headers["Cache-Control"] = "no-store"
+    resp.set_cookie(ACTIVE_APP_COOKIE, plugin.id, path="/", samesite="lax", secure=is_https)
     return resp
 
 
 # Toolbox API router (mounted at /tb-api for collision-free frontend calls, and /api for legacy scripts)
 api_router = APIRouter()
+
+
+@api_router.post("/close-window")
+async def close_child_window(tok: str = Query("")):
+    closed = await asyncio.to_thread(_close_window_by_title_token, tok, 2)
+    if callable(_on_focus_main_window):
+        try:
+            _on_focus_main_window()
+        except Exception:
+            pass
+    return {"closed": closed}
+
+
+@api_router.post("/active-app/{plugin_id}")
+async def set_active_app(plugin_id: str, request: Request):
+    """Switch active reverse-proxy cookie when reusing a kept-alive iframe (e.g. MusicMG)."""
+    plugin = registry.get_plugin(plugin_id)
+    if not plugin:
+        raise HTTPException(status_code=404, detail="未找到该工具")
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme or "http"
+    resp = JSONResponse({"ok": True, "active_app": plugin.id})
+    resp.set_cookie(ACTIVE_APP_COOKIE, plugin.id, path="/", samesite="lax", secure=(proto.lower() == "https"))
+    return resp
 
 
 @api_router.api_route("/music/{subpath:path}", methods=["GET", "POST", "PATCH", "DELETE"])
@@ -333,12 +431,13 @@ async def proxy_music_api(subpath: str, request: Request):
 
 
 @api_router.post("/auth/pin")
-async def verify_tunnel_pin(payload: dict):
+async def verify_tunnel_pin(payload: dict, request: Request):
     cfg = registry.get_settings()
     expected = (cfg.tunnel_pin or "").strip()
     given = str(payload.get("pin") or "").strip()
     if expected and given != expected:
         raise HTTPException(status_code=401, detail="PIN 码不正确")
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme or "http"
     resp = Response(content='{"ok":true}', media_type="application/json")
     if expected:
         resp.set_cookie(
@@ -348,6 +447,7 @@ async def verify_tunnel_pin(payload: dict):
             max_age=30 * 24 * 3600,
             httponly=True,
             samesite="lax",
+            secure=(proto.lower() == "https"),
         )
     return resp
 
@@ -365,7 +465,8 @@ async def system_info():
     toolbox_lan_url = f"http://{lan_ip}:{SERVER_PORT}"
     toolbox_local_url = f"http://127.0.0.1:{SERVER_PORT}"
     toolbox_tunnel_url = tm.get_url("toolbox")
-    mobile_url = toolbox_tunnel_url or toolbox_lan_url
+    toolbox_tailscale_url = await asyncio.to_thread(get_tailscale_serve_url)
+    mobile_url = toolbox_tailscale_url or toolbox_tunnel_url or toolbox_lan_url
     return {
         "hostname": socket.gethostname(),
         "lan_ips": ips,
@@ -374,6 +475,7 @@ async def system_info():
         "is_hyperv_nat": is_hyperv_nat_ip(lan_ip),
         "toolbox_lan_url": toolbox_lan_url,
         "toolbox_local_url": toolbox_local_url,
+        "toolbox_tailscale_url": toolbox_tailscale_url,
         "toolbox_tunnel_url": toolbox_tunnel_url,
         "toolbox_mobile_url": mobile_url,
         "tunnel_available": tm.available(),
@@ -387,11 +489,71 @@ async def enable_tunnel():
     if not tm.available():
         raise HTTPException(status_code=400, detail="未找到 cloudflared.exe，无法开启手机穿透隧道")
     try:
-        tb_url = await tm.ensure_tunnel("toolbox", SERVER_PORT, timeout_sec=18.0)
+        tb_url = await tm.ensure_tunnel("toolbox", SERVER_PORT, timeout_sec=28.0)
         tm.enabled = True
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"开启工具箱隧道失败：{e}")
     return {"enabled": True, "toolbox_tunnel_url": tb_url}
+
+
+@api_router.post("/tunnel/restart")
+async def restart_tunnel():
+    if not tm.available():
+        raise HTTPException(status_code=400, detail="未找到 cloudflared.exe，无法重建手机穿透隧道")
+    try:
+        await tm.stop_tunnel("toolbox")
+        tb_url = await tm.ensure_tunnel("toolbox", SERVER_PORT, timeout_sec=28.0)
+        tm.enabled = True
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"重建工具箱隧道失败：{e}")
+    return {"enabled": True, "toolbox_tunnel_url": tb_url}
+
+
+@api_router.get("/tunnel/probe")
+async def probe_tunnel():
+    """Actively probe the public Cloudflare tunnel URL using Cloudflare DoH to avoid VM DNS relay lag."""
+    tb_url = tm.get_url("toolbox")
+    if not tb_url:
+        return {"running": False, "ready": False, "url": "", "latency_ms": 0, "error": "隧道未开启"}
+    import httpx
+    from urllib.parse import urlparse
+    host = urlparse(tb_url).hostname or ""
+    t0 = time.monotonic()
+    # 1. Ask Cloudflare's own DoH whether the random subdomain is published globally
+    dns_ready = False
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(connect=3.0, read=4.0, write=3.0, pool=3.0)) as client:
+            dr = await client.get(
+                "https://cloudflare-dns.com/dns-query",
+                params={"name": host, "type": "A"},
+                headers={"accept": "application/dns-json"},
+            )
+            if dr.status_code == 200:
+                answers = (dr.json() or {}).get("Answer") or []
+                dns_ready = any(a.get("type") == 1 for a in answers)
+    except Exception:
+        pass
+
+    # 2. Try direct HTTPS probe first (works when local DNS is up to date)
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(connect=3.0, read=4.0, write=3.0, pool=3.0), follow_redirects=True) as client:
+            r = await client.get(f"{tb_url}/tb-api/health")
+        ms = int((time.monotonic() - t0) * 1000)
+        if r.status_code in (200, 401):
+            return {"running": True, "ready": True, "url": tb_url, "latency_ms": ms, "error": ""}
+    except Exception:
+        pass
+
+    ms = int((time.monotonic() - t0) * 1000)
+    # 3. Hyper-V VM DNS relay (mshome.net) often lags 1-2 minutes behind public DNS.
+    # If cloudflared has registered the edge connection AND Cloudflare DoH confirms the A record is live,
+    # the tunnel IS ready for phones/external networks right away!
+    if dns_ready and tm.is_registered("toolbox"):
+        return {"running": True, "ready": True, "url": tb_url, "latency_ms": ms, "error": ""}
+
+    if tm.is_registered("toolbox"):
+        return {"running": True, "ready": False, "url": tb_url, "latency_ms": ms, "error": "隧道已注册，正在等待 Cloudflare 发布域名..."}
+    return {"running": True, "ready": False, "url": tb_url, "latency_ms": ms, "error": "正在建立 Cloudflare 隧道连接..."}
 
 
 @api_router.post("/tunnel/disable")
@@ -1142,4 +1304,4 @@ if FRONTEND_DIST.is_dir():
         candidate = FRONTEND_DIST / full_path
         if full_path and candidate.is_file():
             return FileResponse(str(candidate))
-        return FileResponse(str(FRONTEND_DIST / "index.html"))
+        return FileResponse(str(FRONTEND_DIST / "index.html"), headers={"Cache-Control": "no-store"})

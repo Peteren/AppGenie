@@ -7,7 +7,7 @@
 
 **简体中文** · [English](./README.en.md) · [日本語](./README.ja.md)
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
+[![Version](https://img.shields.io/badge/version-v1.1.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square)](https://react.dev/)
@@ -46,7 +46,7 @@
 | **✨ App 许愿池** | • 手机 / 电脑随时一句话许愿，支持**附带参考图/手绘草图**生成<br>• 内置 **100 个快捷灵感池**（70 款生活效率小工具 + 30 款休闲小游戏），每次随机推荐 5 个，一键换一批<br>• 自动化流水线：**AI 开发 → 静态/规范 8 项校验 → 失败自动自愈 → 分配端口热部署**<br>• 全生命周期管理：**增量迭代修改**、**多版本快照双向回滚**、**AI 一键修 Bug**、快速改名换色、ZIP 导入导出与单应用数据备份/重置<br>• 等待生成时附带二次元恶搞玩梗「⚡ 点击为AI大人加速」解压小按钮（完成后自动防误触保护） |
 | **📱 手机 4×7 多屏桌面** | • 像真手机一样支持**自由增删桌面屏（最多 8 屏）**、长按图标实时让位拖拽、跨屏移动与文件夹整理<br>• **声明式桌面小组件框架**：支持 `1×2 / 1×4 / 2×2 / 2×4` 四种规格，自由排版与左上角锚定缩放<br>• 深度移动端防误缩放、离线秒开、暖纸亮色 / 深邃暗色双主题 + 自定义壁纸与毛玻璃视觉 |
 | **🖥️ 电脑端统一管理** | • 固定左侧栏 + 独立桌面窗口（pywebview）+ 系统托盘常驻 + Windows 开机自启<br>• 统一启停 / 重启所有托管微应用、实时查看运行日志、一键打开项目/数据目录<br>• 支持将任意符合 `toolbox.json` 规范的第三方项目目录或 ZIP 包一键安装进工具箱 |
-| **🌐 单端口反代 & 远程穿透** | • **单端口统一入口（`:9000`）**：无论安装或许愿生成了多少个小工具，手机只需访问一个地址即可全自动反向代理，无需折腾多端口防火墙<br>• 支持一键开启 **Cloudflare Quick Tunnel 公网 HTTPS 穿透**，出门在外也能随时向家里电脑许愿并使用全部小工具<br>• 支持**公网隧道可选 PIN 码门禁**（家里局域网与本机免密，公网访问自动锁门） |
+| **🌐 单端口反代 & 远程穿透** | • **单端口统一入口（`:9000`）**：无论安装或许愿生成了多少个小工具，手机只需访问一个地址即可全自动反向代理，无需折腾多端口防火墙<br>• **自动识别 Tailscale 固定 HTTPS 域名（推荐）**：一次配置永久固定地址，私密 VPN 仅自己设备可访问，免 DNS 等待且原生支持手机摄像头 HTTPS 扫码<br>• 同时保留一键 **Cloudflare Quick Tunnel 公网 HTTPS 穿透** 作为备选，并支持公网隧道可选 **PIN 码门禁**（局域网/本机/Tailscale 免密） |
 
 ---
 
@@ -61,17 +61,31 @@
 
 ---
 
-## 🎨 开箱即用的 3 个示例小程序
+## 🎨 开箱即用的 4 个示例小程序
 
-本仓库 `examples/` 目录内置了 3 个完全由 **App 许愿池 AI 一键生成** 的纯净示例小程序（首次启动会自动加载，不含任何个人隐私数据，且均自带桌面小组件）：
+本仓库 `examples/` 目录内置了 4 个完全由 **App 许愿池 AI 一键生成** 的纯净示例小程序（首次启动会自动加载，不含任何个人隐私数据，且均自带桌面小组件）：
 
-![3 个内置示例小程序演示](./docs/images/examples-showcase.jpg)
+![内置示例小程序演示](./docs/images/examples-showcase.jpg)
 
 | 示例小程序 | 目录 | 功能亮点 | 默认端口 |
 | --- | --- | --- | --- |
 | **📒 随手记账** | [`examples/sample-ledger`](./examples/sample-ledger) | 极简手机随手记账：快速录入金额、分类（餐饮/交通/购物/娱乐/其他）与备注，实时统计本月总支出与分类占比，支持桌面小组件 | `:8805` |
 | **🍅 番茄钟** | [`examples/sample-pomodoro`](./examples/sample-pomodoro) | 25 分钟专注 / 5 分钟短休倒计时、离线 Web Audio 完成提示音、今日完成番茄统计与 7 天趋势图，支持桌面小组件快捷打卡 | `:8806` |
 | **🪵 电子木鱼** | [`examples/sample-muyu`](./examples/sample-muyu) | 解压赛博电子木鱼：点击发出清脆离线木鱼音效并飘出「功德 +1」，支持自定义悬浮文案、自动敲击开关与总功德榜 | `:8807` |
+| **💎 QQ秀模拟器** | [`examples/qqshow-simulator`](./examples/qqshow-simulator) · [独立仓库](https://github.com/Peteren/QQShow-Simulator) | 复刻经典 QQ秀 纸娃娃换装系统：1,300+ 像素/复古素材、红钻 LV8 免费试穿、相册合影、QQ2004–2015 经典名片与 70 个图标点亮，许愿池 v21 迭代成果 | `:8808` |
+
+### ⭐ 许愿池重磅案例：QQ秀模拟器（连续迭代至 v21）
+
+<table>
+  <tr>
+    <td align="center"><img src="./docs/images/screenshots/qqshow/wardrobe.jpg" width="180" alt="QQ秀衣柜" /><br /><sub><b>衣柜与收藏</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/qqshow/mall.jpg" width="180" alt="QQ秀商城" /><br /><sub><b>1300+ 复古商城</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/qqshow/card-classic.jpg" width="180" alt="QQ2004经典名片" /><br /><sub><b>经典资料卡</b></sub></td>
+    <td align="center"><img src="./docs/images/screenshots/qqshow/versions.jpg" width="180" alt="v21版本历史" /><br /><sub><b>v1–v21 快照记录</b></sub></td>
+  </tr>
+</table>
+
+> 想把 **QQ秀模拟器** 当作独立网页程序运行？请访问独立仓库：**[Peteren/QQShow-Simulator](https://github.com/Peteren/QQShow-Simulator)**。
 
 ---
 
@@ -149,6 +163,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_exe.ps1
 
 打包完成后直接双击 `release\MyAppMG\MyAppMG.exe` 即可运行（支持在「设置 → 系统与数据安全」中开启 Windows 开机静默自启动）。
 
+### 方式三：使用 Tailscale 获得固定 HTTPS 远程访问（强烈推荐 ⭐）
+
+相比每次重启都会变化域名、还可能遇到 DNS 传播延迟的免费 Cloudflare 临时隧道，**Tailscale** 可以给你一个**永久固定、仅自己设备可访问的私密 HTTPS 域名**：
+
+1. **安装并登录**：在家里电脑（或虚拟机）和手机上分别安装 [Tailscale](https://tailscale.com/download)，使用**同一个账号**登录。
+2. **开启 Tailscale Serve 反向代理**（在电脑终端执行一次即可，重启后永久生效）：
+   ```bash
+   tailscale serve --bg 9000
+   ```
+   执行后会输出你的专属固定 HTTPS 地址，例如 `https://<你的设备名>.<你的tailnet>.ts.net/`。
+   *(若提示尚未开启 HTTPS 证书，按终端给出的链接在 Tailscale 管理后台点击启用 HTTPS Certificates 后重跑一次即可。)*
+3. **手机端访问**：打开手机 Tailscale 开关（显示 VPN 已连接），用 Safari / Chrome 打开上面的 `https://...ts.net/` 即可秒开，也可「添加到主屏幕」作为独立 App 使用！
+4. **AppGenie 自动识别**：后端会自动检测本地 `tailscale serve` 状态（优先级：**Tailscale HTTPS > Cloudflare 临时隧道 > 局域网 HTTP**），在「设置 → 手机连接」中直接展示并生成二维码。
+
+> **🔐 安全性说明**
+> - Tailscale 相当于你的**私人加密 VPN**：别人即使知道这个域名，只要没登录你的 Tailscale 账号就完全无法访问。
+> - 因此 **公网穿透 PIN 码仅在 Cloudflare 公网隧道下生效**，走局域网、本机或 Tailscale 私网访问时均自动免密。
+
 ---
 
 ## 📂 项目结构
@@ -190,7 +222,12 @@ AppGenie/
 
 ## 🏷️ 版本记录
 
-### v1.0.0（当前版本）
+### v1.1.0（当前版本）
+- **新增内置示例「QQ秀模拟器」**：[`examples/qqshow-simulator`](./examples/qqshow-simulator)（同步发布独立仓库 [Peteren/QQShow-Simulator](https://github.com/Peteren/QQShow-Simulator)），开箱即玩并展示许愿池 v21 连续迭代能力。
+- **接入 Tailscale 固定 HTTPS 自动识别**：后端新增 `get_tailscale_serve_url()`（15s 缓存），连接优先级自动调整为 `Tailscale HTTPS > Cloudflare Quick Tunnel > 局域网 HTTP`。
+- **隧道与桌面端体验优化**：优化 `cloudflared` 探测与 Cloudflare DoH 连通性检测、记住自定义局域网 IP 与 PIN 设置、默认改为按需手动开启穿透；修复独立子窗口返回工具箱的残留关闭问题及全插件 `embed=1` 反代路由。
+
+### v1.0.0
 - 首次开源发布：完整包含「AI App 许愿池」「手机 4×7 跨屏小组件桌面」「单端口反代 + 公网 HTTPS 隧道与 PIN 门禁」「Windows 独立桌面客户端」与 3 个开箱即用的纯净示例小程序（随手记账 / 番茄钟 / 电子木鱼）。
 
 ---

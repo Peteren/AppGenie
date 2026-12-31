@@ -1,0 +1,4073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>复刻QQ秀 · 2006经典像素版</title>
+  <link rel="icon" type="image/png" href="/qqicons/redvip.png" />
+  <style>
+    :root {
+      --canvas: #F3F5FA;
+      --surface: #FFFFFF;
+      --subtle: #EDF1F8;
+      --border: #D8E0EE;
+      --ink: #1A2233;
+      --muted: #647087;
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --redvip: #E11D48;
+      --redvip-soft: rgba(225, 29, 72, 0.12);
+      --qq-bar: linear-gradient(180deg, #4B9CE8 0%, #2471C8 100%);
+      --shadow: 0 6px 20px rgba(26, 34, 51, 0.08);
+      --radius: 14px;
+    }
+
+    html.theme-dark {
+      --canvas: #0E1117;
+      --surface: #161B26;
+      --subtle: #1F2636;
+      --border: #2C3548;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --redvip: #FB7185;
+      --redvip-soft: rgba(251, 113, 133, 0.18);
+      --qq-bar: linear-gradient(180deg, #2B5C94 0%, #193B66 100%);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: 0;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 12px;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: static;
+      flex-shrink: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      margin: 0 -12px 8px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .vip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F43F5E, #BE123C);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    /* Classic QQ Window Stage Card (Always Frozen at Top) */
+    .stage-card {
+      position: static;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      margin-bottom: 8px;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .mall-sticky-controls {
+      display: none;
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .mall-sticky-controls.active {
+      display: block;
+    }
+
+    .profile-sticky-card {
+      display: none;
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .profile-sticky-card.active {
+      display: block;
+    }
+
+    .profile-sticky-card .card-box {
+      margin-bottom: 8px;
+      padding: 10px;
+    }
+
+    .profile-sticky-card .qqcard {
+      margin-bottom: 0;
+    }
+
+    .scroll-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      overscroll-behavior-x: none;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+
+    html.tab-profile .stage-card {
+      display: none;
+    }
+
+    .stage-card .stage-inner {
+      padding: 8px 10px;
+    }
+
+    .stage-card .qqshow-stage {
+      width: 132px;
+      height: 213px;
+    }
+
+    .stage-card .qqshow-stage.duo-mode {
+      width: 214px;
+      height: 173px;
+    }
+
+    .stage-card .rail-btn {
+      min-height: 33px;
+      font-size: 11px;
+    }
+
+    .qq-win-bar {
+      background: var(--qq-bar);
+      color: #fff;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .qq-win-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35);
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .qq-win-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .gender-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.24);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .gender-opt {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gender-opt svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .gender-opt.active {
+      background: #FFFFFF;
+      color: #1D4ED8;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+    }
+
+    .gender-opt.active.female {
+      color: #E11D48;
+    }
+
+    .gender-filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .gender-filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gf-chip {
+      flex-shrink: 0;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .gf-chip svg {
+      width: 11px;
+      height: 11px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .gf-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .gender-badge {
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 15px;
+    }
+
+    .gender-badge.male {
+      background: rgba(37, 99, 235, 0.14);
+      color: #2563EB;
+    }
+
+    .gender-badge.female {
+      background: rgba(225, 29, 72, 0.14);
+      color: #E11D48;
+    }
+
+    .gender-badge.unisex {
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--muted);
+    }
+
+    .charm-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stage-inner {
+      padding: 12px;
+    }
+
+    .stage-body {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stage-frame-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    /* Authentic 140x226 QQ Show Canvas */
+    .qqshow-stage {
+      position: relative;
+      width: 168px;
+      height: 271px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #FFFFFF;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6), 0 6px 18px rgba(0, 0, 0, 0.14);
+      user-select: none;
+    }
+
+    .qqshow-stage.duo-mode {
+      width: 248px;
+      height: 200px;
+      display: flex;
+    }
+
+    .qqshow-avatar {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .qqshow-stage.duo-mode .qqshow-avatar {
+      width: 50%;
+      height: 100%;
+    }
+
+    .qqshow-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .qqshow-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .qqshow-layer.contain img {
+      object-fit: contain;
+    }
+
+    .stage-qcoin {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .strike {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .free-tag {
+      color: var(--redvip);
+      font-weight: 800;
+    }
+
+    /* Right side vertical action rail */
+    .stage-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 82px;
+    }
+
+    .rail-btn {
+      min-height: 40px;
+      padding: 5px 6px;
+      border-radius: 10px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .rail-btn:active {
+      transform: scale(0.96);
+    }
+
+    .rail-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .rail-btn.active-mode {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .duo-bar {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .duo-bar.visible {
+      display: flex;
+    }
+
+    .duo-bar label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .duo-select {
+      flex: 1;
+      min-width: 140px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink);
+    }
+
+    /* Main Mode Tabs (Fixed Bottom Navigation) */
+    .mode-tabs-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .mode-tabs {
+      max-width: 536px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mode-tab {
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* Mall Category Chips */
+    .cat-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 6px;
+      margin-bottom: 0;
+      scrollbar-width: none;
+    }
+
+    .cat-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .cat-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .mall-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .mall-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .item-card {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .item-card:active {
+      transform: scale(0.97);
+    }
+
+    .item-card.worn {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .item-thumb {
+      width: 100%;
+      aspect-ratio: 140 / 180;
+      border-radius: 8px;
+      background: repeating-conic-gradient(rgba(128,128,128,0.08) 0% 25%, transparent 0% 50%) 50% / 14px 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .item-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 5;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.16);
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    .fav-btn:active {
+      transform: scale(0.88);
+    }
+
+    .fav-btn.active {
+      color: #E11D48;
+      background: #FFF1F2;
+    }
+
+    .worn-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 4;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    /* Section Card */
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Album Grid */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .album-card {
+      min-width: 0;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .album-preview {
+      width: 100%;
+      aspect-ratio: 140 / 226;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+      position: relative;
+    }
+
+    .album-name {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .album-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .album-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 5px;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .btn-sm.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-sm.danger {
+      color: var(--redvip);
+    }
+
+    /* Profile Form */
+    .form-row {
+      margin-bottom: 10px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .deco-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .pill-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-head {
+      padding: 12px 14px;
+      background: var(--qq-bar);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 14px;
+    }
+
+    .modal-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* QQ 2006 Chat Preview */
+    .qq-chat-layout {
+      display: grid;
+      grid-template-columns: 1fr 112px;
+      gap: 10px;
+    }
+
+    .qq-chat-log {
+      height: 220px;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .qq-msg {
+      margin-bottom: 8px;
+    }
+
+    .qq-msg-head {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .qq-chat-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qq-chat-show {
+      width: 108px;
+      height: 174px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+      position: relative;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(72px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-tip {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 10px;
+    }
+
+    /* ===== QQ 2007-2013 Classic Profile Card ===== */
+    .qqcard-theme-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 10px;
+    }
+    .qqcard-theme-bar::-webkit-scrollbar { display: none; }
+    .qqcard-theme-btn {
+      flex-shrink: 0;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .qqcard-theme-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .qqcard {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #93B8E0;
+      box-shadow: 0 8px 22px rgba(24, 64, 128, 0.16);
+      margin-bottom: 10px;
+      color: #1E293B;
+      background: linear-gradient(180deg, #E8F3FF 0%, #FFFFFF 42%, #F5F9FF 100%);
+    }
+    .qqcard.theme-qq2004 {
+      border-radius: 6px;
+      border: 2px solid #0A246A;
+      background: #ECE9D8;
+      color: #111827;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+    .qqcard.theme-qq2004 .qqcard-top {
+      background: linear-gradient(180deg, #245EDC 0%, #1941A5 60%, #13358E 100%);
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+    .qqcard.theme-qq2004 .qqcard-tabs-strip {
+      background: #ECE9D8;
+      border-bottom: 1px solid #9CA3AF;
+    }
+    .qqcard.theme-qq2004 .qqcard-tab-item {
+      background: #E2DFCE;
+      border: 1px solid #9CA3AF;
+      border-bottom: none;
+      color: #1F2937;
+    }
+    .qqcard.theme-qq2004 .qqcard-tab-item.active {
+      background: #F7F6F0;
+      color: #0A246A;
+      border-color: #6B7280;
+      border-bottom-color: #F7F6F0;
+    }
+    .qqcard.theme-qq2004 .qqcard-body {
+      background: #F7F6F0;
+    }
+    .qqcard.theme-qq2004 .qqcard-sig {
+      background: #FFFFFF;
+      border: 1px solid #9CA3AF;
+      border-radius: 3px;
+    }
+    .qqcard.theme-qq2004 .qqcard-foot {
+      background: #ECE9D8;
+      border-top: 1px solid #B8B5A6;
+    }
+    .qqcard-xp-btns {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .qqcard-xp-btn {
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #111827;
+      background: linear-gradient(180deg, #FFFFFF 0%, #DFDCD0 100%);
+      border: 1px solid #7F9DB9;
+      border-radius: 3px;
+    }
+    .qqcard-cover-2013 {
+      padding: 12px 12px 10px;
+      background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.35), transparent 55%),
+                  radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.35), transparent 55%),
+                  linear-gradient(135deg, #0F172A 0%, #1E1B4B 60%, #172554 100%);
+      color: #F8FAFC;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .qqcard-tags-2013 {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .qqcard-tag-glass {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #E2E8F0;
+    }
+    .qqcard-photowall-2015 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .qqcard-photo-tile {
+      height: 30px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qqcard.theme-qq2006 {
+      border-color: #5A8AC6;
+      background: linear-gradient(180deg, #EAF2FC 0%, #FFFFFF 35%, #E3ECF8 100%);
+    }
+    .qqcard.theme-qq2008 {
+      border-color: #6B9BD2;
+      background: linear-gradient(180deg, #DCEBFF 0%, #F4F8FF 50%, #E7F0FA 100%);
+    }
+    .qqcard.theme-qq2009 {
+      border-color: #7BB7E8;
+      background: linear-gradient(135deg, #E0F2FE 0%, #FFFFFF 55%, #EFF6FF 100%);
+    }
+    .qqcard.theme-qq2011 {
+      border-color: #F4A8C7;
+      background: linear-gradient(135deg, #FFF1F7 0%, #FFFFFF 50%, #F0F9FF 100%);
+    }
+    .qqcard.theme-qq2013 {
+      border-color: #334155;
+      color: #F1F5F9;
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 60%, #1E1B4B 100%);
+    }
+    .qqcard.theme-qq2015 {
+      border-color: #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+
+    .qqcard-top {
+      padding: 8px 11px;
+      background: linear-gradient(180deg, #5BA8F0 0%, #2472C8 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .qqcard.theme-qq2006 .qqcard-top {
+      background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 55%, #1E40AF 100%);
+    }
+    .qqcard.theme-qq2011 .qqcard-top {
+      background: linear-gradient(90deg, #EC4899 0%, #8B5CF6 55%, #3B82F6 100%);
+    }
+    .qqcard.theme-qq2013 .qqcard-top {
+      background: linear-gradient(90deg, #0F172A 0%, #1D4ED8 100%);
+    }
+    .qqcard.theme-qq2015 .qqcard-top {
+      background: #12B7F5;
+    }
+
+    .qqcard-body {
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .qqcard-show-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .qqcard-show {
+      width: 100px;
+      height: 161px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid rgba(59, 130, 246, 0.35);
+      background: #fff;
+      position: relative;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .qqcard-show-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F43F5E, #BE123C);
+      color: #fff;
+    }
+
+    .qqcard-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .qqcard-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .qqcard-nick {
+      font-size: 15px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+    .qqcard-num {
+      font-size: 11px;
+      opacity: 0.72;
+      font-weight: 600;
+    }
+    .qqcard-meta {
+      font-size: 11px;
+      opacity: 0.88;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      line-height: 1.4;
+    }
+    .qqcard-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .qqcard-gender-svg {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .qqcard-level-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      line-height: 1.2;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .qqcard-level-num {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #D97706;
+    }
+    .qqcard.theme-qq2013 .qqcard-level-num {
+      color: #FBBF24;
+    }
+
+    .qqcard-sig {
+      font-size: 11px;
+      line-height: 1.4;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(37, 99, 235, 0.07);
+      border: 1px dashed rgba(37, 99, 235, 0.25);
+      word-break: break-word;
+    }
+    .qqcard.theme-qq2013 .qqcard-sig {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    .qqcard-icons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .qq-icon-chip {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      flex-shrink: 0;
+    }
+    .qqcard.theme-qq2013 .qq-icon-chip {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+    .qq-card-icon {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      display: block;
+    }
+    .qq-real-icon {
+      width: 15px;
+      height: 15px;
+      object-fit: contain;
+      display: inline-block;
+      vertical-align: middle;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .qqcard-win-btns {
+      display: inline-flex;
+      gap: 4px;
+      font-size: 10px;
+      opacity: 0.9;
+    }
+    .qqcard-win-btn {
+      width: 17px;
+      height: 17px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .qqcard.theme-qq2004 .qqcard-win-btn.close-btn {
+      background: linear-gradient(180deg, #E86A58 0%, #C93B2B 100%);
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+    .qqcard-xp-field {
+      font-size: 11px;
+      display: flex;
+      gap: 4px;
+      line-height: 1.4;
+    }
+    .qqcard-xp-label {
+      color: #4B5563;
+      flex-shrink: 0;
+    }
+    .qqcard-stat-row {
+      display: flex;
+      gap: 8px;
+      font-size: 10px;
+      opacity: 0.8;
+      flex-wrap: wrap;
+    }
+    .qqcard-tabs-strip {
+      display: flex;
+      gap: 2px;
+      padding: 4px 8px 0;
+      background: rgba(59, 130, 246, 0.08);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .qqcard-tab-item {
+      padding: 3px 8px;
+      border-radius: 4px 4px 0 0;
+      color: #475569;
+    }
+    .qqcard-tab-item.active {
+      background: #FFFFFF;
+      color: #1D4ED8;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-bottom-color: #FFFFFF;
+      margin-bottom: -1px;
+    }
+    .qqcard-impressions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .qq-imp-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: #fff;
+    }
+    .qqcard-banner {
+      padding: 10px 12px 8px;
+      background: linear-gradient(120deg, #EC4899 0%, #8B5CF6 48%, #38BDF8 100%);
+      color: #fff;
+    }
+    .qqcard-banner-sub {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .qqcard-foot {
+      padding: 7px 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .qqcard.theme-qq2013 .qqcard-foot {
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .qqcard-like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.12);
+      color: #E11D48;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .qqcard.theme-qq2013 .qqcard-like-btn {
+      background: rgba(251, 113, 133, 0.2);
+      color: #FDA4AF;
+    }
+
+    .icon-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .icon-toggle-btn {
+      height: 32px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.65;
+    }
+    .icon-toggle-btn.lit {
+      opacity: 1;
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    /* 手机QQ 2016/2018 个人名片 */
+    .qqcard.theme-mqq2016 {
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: #1E293B;
+      border: 1px solid #CBD5E1;
+      overflow: hidden;
+    }
+
+    .mqq-cover {
+      position: relative;
+      height: 112px;
+      background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 55%, #38BDF8 100%);
+      padding: 10px 12px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mqq-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mqq-like-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .mqq-bgm-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-end;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      font-size: 10px;
+      font-weight: 700;
+      max-width: calc(100% - 96px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mqq-profile-body {
+      position: relative;
+      z-index: 2;
+      padding: 10px 12px 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .mqq-show-box {
+      position: relative;
+      z-index: 3;
+      width: 82px;
+      height: 132px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      margin-top: -36px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .mqq-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 12px 10px;
+      border-top: 1px solid #E2E8F0;
+      background: #F8FAFC;
+    }
+
+    .mqq-act-btn {
+      height: 32px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+    }
+
+    .mqq-act-btn.primary {
+      background: #12B7F5;
+      border-color: #12B7F5;
+      color: #FFFFFF;
+    }
+
+    /* 超级QQ秀 / 新版QQ 3D沉浸式名片 */
+    .qqcard.theme-superqq {
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 25%, #312E81 0%, #1E1B4B 52%, #0F172A 100%);
+      color: #F8FAFC;
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      overflow: hidden;
+    }
+
+    .superqq-stage-hero {
+      position: relative;
+      padding: 14px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .superqq-bubbles {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+    }
+
+    .superqq-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #E0E7FF;
+      font-weight: 700;
+    }
+
+    .superqq-avatar-glow {
+      width: 104px;
+      height: 168px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.55);
+      background: #fff;
+    }
+
+    .superqq-glass-card {
+      margin: 0 10px 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .superqq-glass-card .qqcard-meta {
+      color: #CBD5E1;
+    }
+
+    .superqq-glass-card .qqcard-sig {
+      background: rgba(15, 23, 42, 0.35);
+      color: #E2E8F0;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Wrapper helpers: transparent on mobile so mobile layout is 100% unchanged */
+    .desktop-workspace,
+    .workspace-left,
+    .workspace-right {
+      display: contents;
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    .desktop-kbd-hint {
+      display: none;
+    }
+
+    /* ===== Desktop Optimization (>= 860px) ===== */
+    @media (min-width: 860px) {
+      input, textarea, select {
+        font-size: 13px !important;
+      }
+
+      .app-shell {
+        max-width: 1240px;
+        padding: 0 20px;
+      }
+
+      .topbar {
+        margin: 0 -20px 0;
+        padding: 10px 20px;
+        gap: 16px;
+      }
+
+      .back-pill,
+      .icon-btn,
+      .rail-btn,
+      .btn-sm,
+      .pill-btn,
+      .cat-chip,
+      .gf-chip,
+      .qqcard-theme-btn,
+      .mode-tab,
+      .icon-toggle-btn {
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      }
+
+      .back-pill:hover,
+      .icon-btn:hover,
+      .btn-sm:hover,
+      .pill-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .btn-sm.primary:hover,
+      .rail-btn.primary:hover {
+        filter: brightness(1.06);
+        color: #fff;
+      }
+
+      .btn-sm.danger:hover {
+        border-color: var(--redvip);
+        color: var(--redvip);
+        background: var(--redvip-soft);
+      }
+
+      /* Desktop Topbar Navigation (replaces bottom mobile tab bar) */
+      .mode-tabs-wrap {
+        display: none;
+      }
+
+      .desktop-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--subtle);
+        padding: 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+
+      .desktop-nav .mode-tab {
+        min-height: 32px;
+        padding: 0 18px;
+        border-radius: 8px;
+        background: transparent;
+        font-size: 13px;
+      }
+
+      .desktop-nav .mode-tab:hover:not(.active) {
+        color: var(--ink);
+        background: rgba(128, 128, 128, 0.08);
+      }
+
+      .desktop-nav .mode-tab.active {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+      }
+
+      /* Two-Column Desktop Workspace */
+      .desktop-workspace {
+        display: grid;
+        grid-template-columns: 336px minmax(0, 1fr);
+        gap: 18px;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 14px 0 16px;
+        overflow: hidden;
+      }
+
+      html.tab-profile .desktop-workspace {
+        grid-template-columns: 450px minmax(0, 1fr);
+      }
+
+      .workspace-left {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 2px;
+      }
+
+      .workspace-right {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      /* Desktop Stage Card: larger avatar + horizontal/grid action bar below */
+      .stage-card {
+        margin-bottom: 0;
+        box-shadow: var(--shadow);
+      }
+
+      .stage-card .stage-inner {
+        padding: 16px 14px 14px;
+      }
+
+      .stage-body {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .stage-card .qqshow-stage {
+        width: 186px;
+        height: 300px;
+      }
+
+      .stage-card .qqshow-stage.duo-mode {
+        width: 288px;
+        height: 232px;
+      }
+
+      .stage-rail {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .stage-card .rail-btn {
+        min-height: 38px;
+        font-size: 12px;
+        flex-direction: row;
+        gap: 4px;
+      }
+
+      .stage-card .rail-btn:hover:not(.primary) {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .stage-rail #randomBtn {
+        grid-column: span 3;
+        min-height: 40px;
+        font-size: 13px;
+      }
+
+      .stage-rail #clearOutfitBtn {
+        grid-column: span 2;
+      }
+
+      .desktop-kbd-hint {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--border);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .desktop-kbd-hint kbd {
+        display: inline-block;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--subtle);
+        border: 1px solid var(--border);
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      /* Desktop Mall Controls: wrap chips cleanly so NO horizontal scrolling is needed */
+      .mall-sticky-controls.active {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      }
+
+      .cat-strip {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        gap: 6px;
+        padding: 0 0 8px;
+      }
+
+      .cat-chip {
+        height: 30px;
+        padding: 0 11px;
+        font-size: 12px;
+      }
+
+      .cat-chip:hover:not(.active) {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .gender-filter-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        margin-bottom: 8px;
+      }
+
+      .gf-chip:hover:not(.active) {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .mall-toolbar {
+        margin-bottom: 0;
+      }
+
+      .search-input {
+        height: 36px;
+      }
+
+      .search-input:focus,
+      .form-input:focus,
+      .duo-select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+
+      /* Desktop Profile Sticky Card in Left Column */
+      .profile-sticky-card .card-box {
+        margin-bottom: 0;
+        padding: 14px;
+        box-shadow: var(--shadow);
+      }
+
+      .qqcard-theme-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .qqcard-theme-btn:hover:not(.active) {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* Desktop Scrollable Right Area with Slim Scrollbar */
+      .scroll-body {
+        padding-bottom: 16px;
+        padding-right: 6px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+
+      .scroll-body::-webkit-scrollbar,
+      .workspace-left::-webkit-scrollbar,
+      .qq-chat-log::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+      }
+
+      .scroll-body::-webkit-scrollbar-track,
+      .workspace-left::-webkit-scrollbar-track,
+      .qq-chat-log::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .scroll-body::-webkit-scrollbar-thumb,
+      .workspace-left::-webkit-scrollbar-thumb,
+      .qq-chat-log::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 999px;
+      }
+
+      .scroll-body::-webkit-scrollbar-thumb:hover,
+      .workspace-left::-webkit-scrollbar-thumb:hover,
+      .qq-chat-log::-webkit-scrollbar-thumb:hover {
+        background: var(--muted);
+      }
+
+      /* Wider Grids on Desktop */
+      .mall-grid {
+        grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+        gap: 10px;
+      }
+
+      .item-card {
+        padding: 7px;
+      }
+
+      .item-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+      }
+
+      .item-card:active {
+        transform: scale(0.98);
+      }
+
+      .fav-btn:hover {
+        transform: scale(1.1);
+        color: #E11D48;
+      }
+
+      .album-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+      }
+
+      .album-card {
+        padding: 10px;
+        transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .album-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+      }
+
+      .icon-picker-grid {
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        gap: 8px;
+      }
+
+      .icon-toggle-btn:hover {
+        opacity: 1;
+        border-color: var(--accent);
+      }
+
+      .toast {
+        bottom: 24px;
+      }
+    }
+  </style>
+<style id="myappmg-mobile-guard">
+html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touch-action: manipulation; overscroll-behavior-x: none; }
+@media (max-width: 767px) { input, textarea, select { font-size: 16px !important; } }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="back-pill" id="backToolboxBtn" title="返回工具箱">← 工具箱</button>
+        <div class="brand-title">
+          <img src="/qqicons/redvip.png" alt="红钻" style="width:20px;height:20px;object-fit:contain;flex-shrink:0;" />
+          <h1>复刻QQ秀</h1>
+          <span class="vip-badge" id="vipBadge">红钻LV7</span>
+        </div>
+      </div>
+      <nav class="desktop-nav" aria-label="电脑端主导航">
+        <button class="mode-tab active" data-tab="mall">商城</button>
+        <button class="mode-tab" data-tab="wardrobe">衣柜</button>
+        <button class="mode-tab" data-tab="album">相册</button>
+        <button class="mode-tab" data-tab="profile">QQ名片</button>
+      </nav>
+      <div class="topbar-right">
+        <button class="icon-btn" id="qqChatBtn" title="QQ2006聊天窗口预览">💬</button>
+        <button class="icon-btn" id="themeToggleBtn" title="切换亮暗主题">🌓</button>
+      </div>
+    </header>
+
+    <div class="desktop-workspace">
+    <div class="workspace-left">
+    <!-- Classic QQ Show Stage -->
+    <section class="stage-card" id="stageCard">
+      <div class="qq-win-bar">
+        <div class="qq-win-left">
+          <span class="status-dot"></span>
+          <span class="profile-name" id="stageNickname">︶ㄣ糖果♀公主</span>
+        </div>
+        <div class="qq-win-right">
+          <div class="gender-switch" id="genderSwitch" role="group" aria-label="角色性别">
+            <button type="button" class="gender-opt female active" data-gender="female">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5.8" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M8 9.4V14.2M5.8 12.1H10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>女</span>
+            </button>
+            <button type="button" class="gender-opt male" data-gender="male">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="9.5" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 6.8L13.5 2.5M10.2 2.5H13.5V5.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>男</span>
+            </button>
+          </div>
+          <span class="charm-pill" id="charmPill">魅力 920</span>
+        </div>
+      </div>
+      <div class="stage-inner">
+        <div class="stage-body">
+          <div class="stage-frame-wrap">
+            <div class="qqshow-stage" id="qqshowStage"></div>
+            <div class="stage-qcoin">
+              <span class="strike" id="qcoinTotal">原价 18.5 Q币</span>
+              <span class="free-tag">红钻免费试穿</span>
+            </div>
+          </div>
+
+          <div class="stage-rail">
+            <button class="rail-btn primary" id="randomBtn">🎲 随机</button>
+            <button class="rail-btn" id="saveLookBtn">📸 保存</button>
+            <button class="rail-btn" id="exportBtn">💾 导出</button>
+            <button class="rail-btn" id="duoBtn">👥 合影</button>
+            <button class="rail-btn" id="clearOutfitBtn">🧹 卸装</button>
+          </div>
+        </div>
+
+        <div class="duo-bar" id="duoBar">
+          <label for="duoPartnerSelect">合影对象：</label>
+          <select class="duo-select" id="duoPartnerSelect"></select>
+          <button class="btn-sm" id="resetDuoBtn">退出合影</button>
+        </div>
+        <div class="desktop-kbd-hint">
+          <span>快捷键:</span>
+          <span><kbd>R</kbd> 随机</span>
+          <span><kbd>S</kbd> 保存</span>
+          <span><kbd>E</kbd> 导出</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frozen Profile Card Preview (stays fixed at top on QQ名片 tab while icons & info scroll below) -->
+    <div class="profile-sticky-card" id="profileStickyCard">
+      <div class="card-box">
+        <div class="card-title">
+          <span>QQ 2004-2015 经典名片预览</span>
+          <button class="btn-sm primary" id="exportCardBtn" style="height:30px;">📸 存名片到相册</button>
+        </div>
+        <div class="qqcard-theme-bar" id="qqCardThemeBar">
+          <button class="qqcard-theme-btn active" data-card-theme="qq2004">QQ2004 XP弹窗</button>
+          <button class="qqcard-theme-btn" data-card-theme="qq2006">QQ2006 经典资料</button>
+          <button class="qqcard-theme-btn" data-card-theme="qq2008">QQ2008 经典蓝</button>
+          <button class="qqcard-theme-btn" data-card-theme="qq2009">QQ2009 迷你卡</button>
+          <button class="qqcard-theme-btn" data-card-theme="qq2011">QQ2011 空间彩云</button>
+          <button class="qqcard-theme-btn" data-card-theme="qq2013">QQ2013 封面名片</button>
+          <button class="qqcard-theme-btn" data-card-theme="qq2015">QQ2015 扁平资料卡</button>
+          <button class="qqcard-theme-btn" data-card-theme="mqq2016">手机QQ 2016/2018 名片</button>
+          <button class="qqcard-theme-btn" data-card-theme="superqq">超级QQ秀 3D名片</button>
+        </div>
+        <div class="qqcard theme-qq2004" id="qqCardPreview"></div>
+      </div>
+    </div>
+    </div> <!-- /workspace-left -->
+
+    <div class="workspace-right">
+    <!-- Frozen Mall Controls (category, gender filter, search stay fixed with stage) -->
+    <div class="mall-sticky-controls active" id="mallControls">
+      <div class="cat-strip" id="catStrip"></div>
+      <div class="gender-filter-bar" id="genderFilterBar">
+        <button type="button" class="gf-chip active" data-gfilter="match">适合当前</button>
+        <button type="button" class="gf-chip" data-gfilter="all">全部性别</button>
+        <button type="button" class="gf-chip" data-gfilter="female"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5.8" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M8 9.4V14.2M5.8 12.1H10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>女生</span></button>
+        <button type="button" class="gf-chip" data-gfilter="male"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="9.5" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 6.8L13.5 2.5M10.2 2.5H13.5V5.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>男生</span></button>
+        <button type="button" class="gf-chip" data-gfilter="unisex">通用</button>
+      </div>
+      <div class="mall-toolbar">
+        <input type="text" class="search-input" id="mallSearch" placeholder="搜索原版素材（如：天使、牛仔、非主流、星星）" />
+        <button class="btn-sm" id="uploadBgTrigger" style="display:none;white-space:nowrap;">+ 上传背景</button>
+        <input type="file" id="uploadBgInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none" />
+      </div>
+    </div>
+
+    <!-- Scrollable Bottom Area (scrolls independently while top stage & mall controls stay frozen) -->
+    <div class="scroll-body" id="scrollBody">
+    <!-- Panel: Mall -->
+    <section class="panel active" id="panel-mall">
+      <div class="mall-grid" id="mallGrid"></div>
+    </section>
+
+    <!-- Panel: Wardrobe -->
+    <section class="panel" id="panel-wardrobe">
+      <div class="card-box">
+        <div class="card-title">
+          <span>当前穿戴</span>
+          <span style="font-size:12px;color:var(--muted)" id="wornCountText">0 件</span>
+        </div>
+        <div class="mall-grid" id="wornGrid"></div>
+      </div>
+      <div class="card-box">
+        <div class="card-title">
+          <span>我的收藏</span>
+          <span style="font-size:12px;color:var(--muted)" id="favCountText">0 件</span>
+        </div>
+        <div class="mall-grid" id="favGrid"></div>
+      </div>
+    </section>
+
+    <!-- Panel: Album -->
+    <section class="panel" id="panel-album">
+      <div class="album-grid" id="albumGrid"></div>
+    </section>
+
+    <!-- Panel: Profile (QQ 2007-2013 名片生成器) -->
+    <section class="panel" id="panel-profile">
+      <!-- Light-up Icons Wall -->
+      <div class="card-box">
+        <div class="card-title">
+          <span>点亮业务与游戏图标</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="pill-btn" id="litClassicBtn" style="height:26px;font-size:11px;">经典标配</button>
+            <button class="pill-btn" id="litAllBtn" style="height:26px;font-size:11px;">一键全亮</button>
+            <button class="pill-btn" id="litClearBtn" style="height:26px;font-size:11px;color:var(--redvip);">一键清除</button>
+          </div>
+        </div>
+        <div class="icon-picker-grid" id="iconPickerGrid"></div>
+      </div>
+
+      <!-- Text & Info Form -->
+      <div class="card-box">
+        <div class="card-title"><span>名片文字与签名档设定</span></div>
+        <div class="form-row">
+          <label for="profNickname">QQ 昵称</label>
+          <input class="form-input" id="profNickname" maxlength="24" />
+          <div class="deco-row">
+            <button class="pill-btn" data-deco="︶ㄣ|">︶ㄣ</button>
+            <button class="pill-btn" data-deco="★|★">★...★</button>
+            <button class="pill-btn" data-deco="葬爱丶|">葬爱丶</button>
+            <button class="pill-btn" id="martianNameBtn">火星文</button>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="profQQ">QQ 号码</label>
+            <input class="form-input" id="profQQ" maxlength="14" />
+          </div>
+          <div class="form-row">
+            <label for="profStatus">在线状态</label>
+            <select class="form-input" id="profStatus">
+              <option value="online">🟢 在线</option>
+              <option value="qme">💬 Q我吧</option>
+              <option value="away">🕒 离开</option>
+              <option value="busy">⛔ 忙碌</option>
+              <option value="invisible">👻 隐身</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="profLevel">QQ 等级 (1-999)</label>
+            <input class="form-input" id="profLevel" type="number" min="1" max="999" />
+          </div>
+          <div class="form-row">
+            <label for="profRedVip">红钻等级 (1-8)</label>
+            <input class="form-input" id="profRedVip" type="number" min="1" max="8" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="profAge">年龄</label>
+            <input class="form-input" id="profAge" type="number" min="1" max="99" />
+          </div>
+          <div class="form-row">
+            <label for="profConstellation">星座</label>
+            <select class="form-input" id="profConstellation">
+              <option value="白羊座">白羊座</option>
+              <option value="金牛座">金牛座</option>
+              <option value="双子座">双子座</option>
+              <option value="巨蟹座">巨蟹座</option>
+              <option value="狮子座">狮子座</option>
+              <option value="处女座">处女座</option>
+              <option value="天秤座">天秤座</option>
+              <option value="天蝎座">天蝎座</option>
+              <option value="射手座">射手座</option>
+              <option value="摩羯座">摩羯座</option>
+              <option value="水瓶座">水瓶座</option>
+              <option value="双鱼座">双鱼座</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="profRegion">所在地区</label>
+            <input class="form-input" id="profRegion" maxlength="24" placeholder="例如：广东 深圳" />
+          </div>
+          <div class="form-row">
+            <label for="profGender">角色性别</label>
+            <select class="form-input" id="profGender">
+              <option value="female">♀ 女生</option>
+              <option value="male">♂ 男生</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="profSig">个性签名档</label>
+          <input class="form-input" id="profSig" maxlength="80" />
+          <div class="deco-row">
+            <button class="pill-btn" id="randomSigBtn">随机经典签名</button>
+            <button class="pill-btn" id="martianSigBtn">签名转火星文</button>
+          </div>
+        </div>
+        <button class="btn-sm primary" id="saveProfileBtn" style="width:100%;height:40px;font-size:14px;">保存 QQ 名片设定</button>
+      </div>
+    </section>
+    </div> <!-- /scroll-body -->
+    </div> <!-- /workspace-right -->
+    </div> <!-- /desktop-workspace -->
+  </div>
+
+  <!-- Fixed Bottom Mode Tabs -->
+  <div class="mode-tabs-wrap">
+    <nav class="mode-tabs" aria-label="主导航">
+      <button class="mode-tab active" data-tab="mall">商城</button>
+      <button class="mode-tab" data-tab="wardrobe">衣柜</button>
+      <button class="mode-tab" data-tab="album">相册</button>
+      <button class="mode-tab" data-tab="profile">QQ名片</button>
+    </nav>
+  </div>
+
+  <!-- Save Look Modal -->
+  <div class="modal-backdrop" id="saveModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>保存当前 QQ 秀形象</span>
+        <button data-close="saveModal" style="color:#fff;font-size:18px;">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="lookNameInput">形象名称</label>
+          <input class="form-input" id="lookNameInput" maxlength="32" placeholder="例如：2006年网吧通宵穿搭" />
+        </div>
+        <div class="form-row">
+          <label for="lookTagSelect">风格标签</label>
+          <select class="form-input" id="lookTagSelect">
+            <option value="经典怀旧">经典怀旧</option>
+            <option value="非主流">非主流</option>
+            <option value="甜美风">甜美风</option>
+            <option value="红钻专属">红钻专属</option>
+            <option value="自定义搭配">自定义搭配</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-sm" data-close="saveModal">取消</button>
+        <button class="btn-sm primary" id="confirmSaveLookBtn">确认保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QQ 2006 Chat Preview Modal -->
+  <div class="modal-backdrop" id="qqChatModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="qqChatTitle">与 好友 聊天中 - QQ2006</span>
+        <button data-close="qqChatModal" style="color:#fff;font-size:18px;">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="qq-chat-layout">
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
+            <div class="qq-chat-log" id="qqChatLog"></div>
+            <div style="display:flex;gap:6px;">
+              <input class="form-input" id="qqChatInput" style="height:36px;" placeholder="发一句2006年的话..." />
+              <button class="btn-sm primary" id="qqChatSendBtn" style="height:36px;white-space:nowrap;">发送</button>
+            </div>
+          </div>
+          <div class="qq-chat-side">
+            <div class="qq-chat-show" id="qqChatShow"></div>
+            <div style="font-size:11px;color:var(--muted);text-align:center;" id="qqChatLevel">LV36 · 红钻</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export / Save to Album Modal (In-App, Never Navigates Away) -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="exportModalTitle">保存到相册</span>
+        <button data-close="exportModal" style="color:#fff;font-size:18px;">×</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="background:var(--subtle);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;">
+          <img id="exportPreviewImg" src="" alt="导出预览" style="max-width:100%;max-height:320px;border-radius:6px;display:block;margin:0 auto;box-shadow:0 4px 14px rgba(0,0,0,0.14);" />
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          手机端可点击下方「存到相册」，或<strong>长按上方图片</strong>直接保存到系统相册（不会离开当前页面）
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-sm primary" id="shareToAlbumBtn" style="height:38px;font-size:13px;">📲 存到相册</button>
+          <button class="btn-sm" id="fallbackDownloadBtn" style="height:38px;font-size:13px;">💾 保存文件</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-sm" data-close="exportModal">返回编辑</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // ===== Authentic QQ Show Z-Index Layer Order (matching original Tencent QQ Show) =====
+      const LAYER_ORDER = [
+        'backgrounds',
+        'background-decor',
+        'vehicle',
+        'wings',
+        'backHair',
+        'bottom',
+        'top',
+        'outfit',
+        'makeup',
+        'head-set',
+        'frontHair',
+        'neckwear',
+        'earrings',
+        'face-decor',
+        'glasses',
+        'headwear',
+        'other-accessories',
+        'frame',
+        'text',
+        'companion',
+        'sparkle',
+      ];
+
+      const CATEGORIES = [
+        { id: 'outfit', label: '套装' },
+        { id: 'frontHair', label: '前发' },
+        { id: 'backHair', label: '后发' },
+        { id: 'makeup', label: '妆容' },
+        { id: 'top', label: '上装' },
+        { id: 'bottom', label: '下装' },
+        { id: 'backgrounds', label: '背景' },
+        { id: 'sparkle', label: '闪图特效' },
+        { id: 'wings', label: '翅膀' },
+        { id: 'companion', label: '伙伴宠物' },
+        { id: 'headwear', label: '头饰' },
+        { id: 'frame', label: '相框' },
+        { id: 'text', label: '文字杂志' },
+        { id: 'head-set', label: '整头' },
+        { id: 'glasses', label: '眼镜' },
+        { id: 'neckwear', label: '颈饰' },
+        { id: 'earrings', label: '耳饰' },
+        { id: 'face-decor', label: '面饰' },
+        { id: 'other-accessories', label: '配饰' },
+        { id: 'vehicle', label: '坐骑' },
+        { id: 'background-decor', label: '背景装饰' },
+      ];
+
+      const CLASSIC_SIGS = [
+        '吥要迷戀哥，哥只媞個傳說~ ♬ 2006の夏',
+        '如果爱，请深爱；如果不爱，请离开。',
+        '仰望45°角，不让眼泪掉下来。',
+        '踩踩空间，留个脚印，互踩必回哦^_^',
+        '哥抽的不是烟，是寂寞。',
+        '那年的网吧，3块钱一小时，还有闪闪的QQ秀。',
+        '偷菜别偷我的金玫瑰，记得帮我除草喂狗！',
+        'CF运输船1v1单挑，不服来战！',
+      ];
+
+      // Authentic Tencent / QQ Classic Icons Catalog (69 verified real icons in /qqicons/)
+      const QQ_ICONS = [
+        // 经典QQ核心与特权业务
+        { id: 'vip', label: 'QQ会员', short: 'VIP', img: '/qqicons/vip.png', bg: '#E11D48' },
+        { id: 'qqshow', label: 'QQ秀', short: 'QQ秀', img: '/qqicons/qqshow.png', bg: '#A855F7' },
+        { id: 'blue', label: '蓝钻贵族', short: '蓝钻', img: '/qqicons/blue.png', bg: '#2563EB' },
+        { id: 'qzone', label: 'QQ空间', short: '空间', img: '/qqicons/qzone.png', bg: '#F59E0B' },
+        { id: 'music', label: 'QQ音乐', short: '音乐', img: '/qqicons/music.png', bg: '#16A34A' },
+        { id: 'pet', label: 'QQ宠物', short: '宠物', img: '/qqicons/pet.png', bg: '#F59E0B' },
+        { id: 'qqonline', label: 'QQ在线', short: '企鹅', img: '/qqicons/qq.png', bg: '#0EA5E9' },
+        { id: 'mobilemsg', label: '移动QQ', short: '移动', img: '/qqicons/mobilemsg.png', bg: '#2563EB' },
+        { id: 'chatroom', label: 'QQ聊天室', short: '聊天室', img: '/qqicons/chatroom.png', bg: '#EA580C' },
+        { id: 'mail', label: 'QQ邮箱', short: '邮箱', img: '/qqicons/mail.png', bg: '#2563EB' },
+        { id: 'video', label: '腾讯视频', short: '视频', img: '/qqicons/video.png', bg: '#1D4ED8' },
+        { id: 'qqtv', label: 'QQLive', short: 'QQLive', img: '/qqicons/qqtv.png', bg: '#2563EB' },
+        { id: 'player', label: 'QQ影音', short: '影音', img: '/qqicons/player.png', bg: '#0284C7' },
+        { id: 'xf', label: 'QQ旋风', short: '旋风', img: '/qqicons/xf.png', bg: '#16A34A' },
+        { id: 'tt', label: '腾讯TT', short: 'TT', img: '/qqicons/tt.png', bg: '#EA580C' },
+        { id: 'browser', label: 'QQ浏览器', short: '浏览器', img: '/qqicons/browser.png', bg: '#1D4ED8' },
+        { id: 'pcmgr', label: '电脑管家', short: '管家', img: '/qqicons/pcmgr.png', bg: '#059669' },
+        { id: 'pinyin', label: 'QQ拼音', short: '拼音', img: '/qqicons/pinyin.png', bg: '#2563EB' },
+        { id: 'paipai', label: '拍拍网', short: '拍拍', img: '/qqicons/paipai.png', bg: '#EA580C' },
+        { id: 'tenpay', label: '财付通', short: '财付通', img: '/qqicons/tenpay.png', bg: '#0284C7' },
+        { id: 'pay', label: '腾讯充值', short: 'Q币', img: '/qqicons/pay.png', bg: '#0284C7' },
+        { id: 'gongyi', label: '腾讯公益', short: '公益', img: '/qqicons/gongyi.png', bg: '#E11D48' },
+        { id: 'weibo', label: '微博', short: '微博', img: '/qqicons/weibo.png', bg: '#E11D48' },
+        { id: 'soso', label: '搜狗搜索', short: '搜狗', img: '/qqicons/soso.png', bg: '#EA580C' },
+        { id: 'weiyun', label: '腾讯微云', short: '微云', img: '/qqicons/weiyun.png', bg: '#0EA5E9' },
+        { id: 'news', label: '腾讯新闻', short: '新闻', img: '/qqicons/news.png', bg: '#2563EB' },
+        { id: 'sports', label: '腾讯体育', short: '体育', img: '/qqicons/sports.png', bg: '#DC2626' },
+        { id: 'map', label: '腾讯地图', short: '地图', img: '/qqicons/map.png', bg: '#2563EB' },
+        { id: 'meeting', label: '腾讯会议', short: '会议', img: '/qqicons/meeting.png', bg: '#2563EB' },
+        { id: 'wecom', label: '企业微信', short: '企微', img: '/qqicons/wecom.png', bg: '#0284C7' },
+        { id: 'myapp', label: '应用宝', short: '应用宝', img: '/qqicons/myapp.png', bg: '#2563EB' },
+        { id: 'kg', label: '全民K歌', short: 'K歌', img: '/qqicons/kg.png', bg: '#E11D48' },
+        { id: 'ac', label: '腾讯动漫', short: '动漫', img: '/qqicons/ac.png', bg: '#EA580C' },
+        { id: 'book', label: 'QQ阅读', short: '阅读', img: '/qqicons/book.png', bg: '#0284C7' },
+        { id: 'weread', label: '微信读书', short: '读书', img: '/qqicons/weread.png', bg: '#0EA5E9' },
+        { id: 'qidian', label: '起点读书', short: '起点', img: '/qqicons/qidian.png', bg: '#DC2626' },
+        // 经典腾讯端游与页游
+        { id: 'qqgame', label: 'QQ游戏', short: '游戏', img: '/qqicons/qqgame.png', bg: '#4F46E5' },
+        { id: 'qqtang', label: 'QQ堂', short: 'QQ堂', img: '/qqicons/qqtang.png', bg: '#EA580C' },
+        { id: 'r2', label: 'QQ音速', short: '音速', img: '/qqicons/r2.png', bg: '#7C3AED' },
+        { id: 'ffo', label: 'QQ自由幻想', short: '自幻', img: '/qqicons/ffo.png', bg: '#16A34A' },
+        { id: 'qqhx', label: 'QQ华夏', short: '华夏', img: '/qqicons/qqhx.png', bg: '#0284C7' },
+        { id: 'cf', label: '穿越火线', short: 'CF', img: '/qqicons/cf.png', bg: '#B91C1C' },
+        { id: 'dnf', label: '地下城', short: 'DNF', img: '/qqicons/dnf.png', bg: '#7C2D12' },
+        { id: 'speed', label: 'QQ飞车', short: '飞车', img: '/qqicons/speed.png', bg: '#0284C7' },
+        { id: 'x5', label: 'QQ炫舞', short: '炫舞', img: '/qqicons/x5.png', bg: '#DB2777' },
+        { id: 'lol', label: '英雄联盟', short: 'LOL', img: '/qqicons/lol.png', bg: '#1D4ED8' },
+        { id: 'roco', label: '洛克王国', short: '洛克', img: '/qqicons/roco.png', bg: '#4338CA' },
+        { id: 'sanguo', label: 'QQ三国', short: '三国', img: '/qqicons/sanguo.png', bg: '#991B1B' },
+        { id: 'xunxian', label: '寻仙', short: '寻仙', img: '/qqicons/xunxian.png', bg: '#0F766E' },
+        { id: 'yl', label: '御龙在天', short: '御龙', img: '/qqicons/yl.png', bg: '#B91C1C' },
+        { id: 'xy', label: '轩辕传奇', short: '轩辕', img: '/qqicons/xy.png', bg: '#9A3412' },
+        { id: 'tps', label: '枪神纪', short: '枪神纪', img: '/qqicons/tps.png', bg: '#334155' },
+        { id: 'dzs', label: '斗战神', short: '斗战神', img: '/qqicons/dzs.png', bg: '#854D0E' },
+        { id: 'nz', label: '逆战', short: '逆战', img: '/qqicons/nz.png', bg: '#B91C1C' },
+        { id: 'bns', label: '剑灵', short: '剑灵', img: '/qqicons/bns.png', bg: '#991B1B' },
+        { id: 'wuxia', label: '天涯明月刀', short: '天刀', img: '/qqicons/wuxia.png', bg: '#1E3A8A' },
+        { id: 'nba2k', label: 'NBA2K OL', short: 'NBA2K', img: '/qqicons/nba2k.png', bg: '#C2410C' },
+        { id: 'fifa', label: 'FIFA OL', short: 'FIFA', img: '/qqicons/fifa.png', bg: '#15803D' },
+        { id: 'val', label: '无畏契约', short: '瓦罗兰特', img: '/qqicons/val.png', bg: '#EF4444' },
+        { id: 'wegame', label: 'WeGame', short: 'WeGame', img: '/qqicons/wegame.png', bg: '#1E293B' },
+        // 经典腾讯手游
+        { id: 'da', label: '节奏大师', short: '节奏', img: '/qqicons/da.png', bg: '#0284C7' },
+        { id: 'pao', label: '天天酷跑', short: '酷跑', img: '/qqicons/pao.png', bg: '#D97706' },
+        { id: 'peng', label: '天天爱消除', short: '爱消除', img: '/qqicons/peng.png', bg: '#9333EA' },
+        { id: 'pvp', label: '王者荣耀', short: '王者', img: '/qqicons/pvp.png', bg: '#B45309' },
+        { id: 'gp', label: '和平精英', short: '吃鸡', img: '/qqicons/gp.png', bg: '#374151' },
+        { id: 'cfm', label: 'CF手游', short: 'CFM', img: '/qqicons/cfm.png', bg: '#991B1B' },
+        { id: 'qqsm', label: 'QQ飞车手游', short: '飞车M', img: '/qqicons/qqsm.png', bg: '#0284C7' },
+        { id: 'x5m', label: 'QQ炫舞手游', short: '炫舞M', img: '/qqicons/x5m.png', bg: '#DB2777' },
+        { id: 'lolm', label: 'LOL手游', short: 'LOLM', img: '/qqicons/lolm.png', bg: '#1D4ED8' },
+      ];
+
+      const STATUS_META = {
+        online: { label: '在线', dot: '#22C55E' },
+        qme: { label: 'Q我吧', dot: '#38BDF8' },
+        away: { label: '离开', dot: '#F59E0B' },
+        busy: { label: '忙碌', dot: '#EF4444' },
+        invisible: { label: '隐身', dot: '#94A3B8' },
+      };
+
+      function levelToSymbols(lv) {
+        let n = Math.max(1, Math.min(999, parseInt(lv, 10) || 1));
+        const crowns = Math.floor(n / 64); n %= 64;
+        const suns = Math.floor(n / 16); n %= 16;
+        const moons = Math.floor(n / 4); n %= 4;
+        const stars = n;
+        return '👑'.repeat(crowns) + '☀️'.repeat(suns) + '🌙'.repeat(moons) + '⭐'.repeat(stars);
+      }
+
+      const MARTIAN_MAP = {
+        '不': '吥', '的': 'の', '是': '媞', '爱': '嬡', '恋': '戀', '我': '涐',
+        '你': '伱', '他': '祂', '她': '咜', '说': '說', '个': '個', '传': '傳',
+        '想': '想念', '心': '♡', '夏': '夏ゝ', '秋': '秋ゝ',
+      };
+
+      function toMartian(str) {
+        return String(str || '').split('').map(c => MARTIAN_MAP[c] || c).join('');
+      }
+
+      // ===== Theme & Shell Integration =====
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('theme-dark', !!dark);
+        try { localStorage.setItem('qqshow_theme', dark ? 'dark' : 'light'); } catch (_) {}
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTheme = params.get('theme');
+      if (urlTheme === 'dark' || urlTheme === 'light') {
+        applyTheme(urlTheme === 'dark');
+      } else {
+        try {
+          const saved = localStorage.getItem('qqshow_theme');
+          if (saved === 'dark') applyTheme(true);
+        } catch (_) {}
+      }
+
+      window.addEventListener('message', (e) => {
+        const d = e.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'toolbox:theme' || d.type === 'theme-change' || d.type === 'theme') {
+          const val = d.theme || d.mode || d.value;
+          if (val === 'dark' || val === 'light') applyTheme(val === 'dark');
+        }
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('theme-dark'));
+      });
+
+      const tbParam = params.get('toolbox');
+      if (tbParam) {
+        try { sessionStorage.setItem('myappmg_toolbox_url', tbParam); } catch (_) {}
+      }
+
+      document.getElementById('backToolboxBtn').addEventListener('click', () => {
+        try {
+          if (window.parent && window.parent !== window && window.parent.__MYAPPMG_SHELL__ && typeof window.parent.__MYAPPMG_SHELL__.closeApp === 'function') {
+            window.parent.__MYAPPMG_SHELL__.closeApp();
+            return;
+          }
+        } catch (_) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'toolbox:back' }, '*');
+          }
+        } catch (_) {}
+        let tbUrl = params.get('toolbox') || '';
+        if (!tbUrl) {
+          try { tbUrl = sessionStorage.getItem('myappmg_toolbox_url') || ''; } catch (_) {}
+        }
+        window.location.href = tbUrl || '/tb-home';
+      });
+
+      // ===== State =====
+      let catalog = [];
+      let catalogMap = new Map();
+      let defaultLayers = {};
+      let defaultsByGender = {};
+      let state = {
+        profile: {
+          nickname: '︶ㄣ糖果♀公主',
+          qq_number: '20060520',
+          level: 36,
+          red_vip_level: 7,
+          signature: CLASSIC_SIGS[0],
+          status: 'online',
+          gender: 'female',
+        },
+        current: {},
+        favorites: [],
+        saved_looks: [],
+        custom_backgrounds: [],
+        charm: 920,
+      };
+      let activeCat = 'outfit';
+      let genderFilter = 'match';
+      let duoMode = false;
+      let duoPartnerId = '';
+      let syncTimer = null;
+      const visitedGenders = new Set();
+      let hasEnteredProfile = false;
+      const chatMessages = [
+        { from: 'friend', name: '冰蓝の泪', time: '20:06:12', text: '哇塞！你这套原版QQ秀好怀旧，红钻免费穿的吗？' },
+        { from: 'me', name: '我', time: '20:06:35', text: '那必须的，2006年全套闪图+翅膀安排上了！' },
+      ];
+
+      function showToast(msg, isHtml = false) {
+        const el = document.getElementById('toast');
+        if (isHtml) {
+          el.innerHTML = msg;
+        } else {
+          el.textContent = msg;
+        }
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      async function apiFetch(url, options = {}) {
+        try {
+          const res = await fetch(url, {
+            headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+            ...options,
+          });
+          if (!res.ok) throw new Error(await res.text());
+          return await res.json();
+        } catch (err) {
+          console.error(err);
+          showToast('网络请求失败');
+          return null;
+        }
+      }
+
+      // ===== Authentic Layer Resolution =====
+      function getCurrentGender() {
+        return state.profile && state.profile.gender === 'male' ? 'male' : 'female';
+      }
+
+      function resolveLayers(outfit, gender) {
+        const o = outfit || {};
+        const g = gender === 'male' || gender === 'female' ? gender : getCurrentGender();
+        const genderDefaults = defaultsByGender[g] || defaultLayers;
+        const layers = [];
+        const hiddenDefaults = new Set();
+
+        if (o.outfit) {
+          hiddenDefaults.add('top');
+          hiddenDefaults.add('bottom');
+        }
+        if (o['head-set']) {
+          hiddenDefaults.add('frontHair');
+          hiddenDefaults.add('backHair');
+          hiddenDefaults.add('makeup');
+        }
+
+        // Custom uploaded background overrides backgrounds slot
+        if (o.customBg) {
+          layers.push({ slot: 'customBg', url: o.customBg, z: 0, cover: true });
+        }
+
+        LAYER_ORDER.forEach((slot, idx) => {
+          if (slot === 'backgrounds' && o.customBg) return;
+          const itemId = o[slot];
+          if (itemId && catalogMap.has(itemId)) {
+            layers.push({
+              slot,
+              url: catalogMap.get(itemId).url,
+              z: idx + 1,
+              cover: slot === 'backgrounds',
+            });
+          } else if (genderDefaults[slot] && !hiddenDefaults.has(slot)) {
+            layers.push({
+              slot,
+              url: genderDefaults[slot],
+              z: idx + 1,
+              cover: false,
+            });
+          }
+        });
+
+        return layers;
+      }
+
+      function renderAvatarHTML(outfit, gender) {
+        const layers = resolveLayers(outfit, gender);
+        return `<div class="qqshow-avatar">${layers.map(l =>
+          `<div class="qqshow-layer ${l.cover ? '' : 'contain'}" style="z-index:${l.z}"><img src="${l.url}" alt="" draggable="false" /></div>`
+        ).join('')}</div>`;
+      }
+
+      function calcTotalPrice(outfit) {
+        let sum = 0;
+        Object.values(outfit || {}).forEach(id => {
+          if (catalogMap.has(id)) sum += Number(catalogMap.get(id).price || 0);
+        });
+        return sum.toFixed(1);
+      }
+
+      // ===== Renderers =====
+      function renderStage() {
+        const stage = document.getElementById('qqshowStage');
+        stage.classList.toggle('duo-mode', duoMode);
+        document.getElementById('duoBtn').classList.toggle('active-mode', duoMode);
+        document.getElementById('duoBar').classList.toggle('visible', duoMode);
+
+        if (duoMode) {
+          const partner = state.saved_looks.find(l => l.id === duoPartnerId) || state.saved_looks[0];
+          const partnerOutfit = partner ? partner.outfit : state.current;
+          const partnerGender = partner && partner.gender ? partner.gender : 'female';
+          stage.innerHTML = renderAvatarHTML(state.current, getCurrentGender()) + renderAvatarHTML(partnerOutfit, partnerGender);
+        } else {
+          stage.innerHTML = renderAvatarHTML(state.current, getCurrentGender());
+        }
+
+        document.getElementById('qcoinTotal').textContent = `原价 ${calcTotalPrice(state.current)} Q币`;
+        renderStageMeta();
+        if (typeof renderQQCard === 'function') renderQQCard();
+      }
+
+      function renderStageMeta() {
+        document.getElementById('stageNickname').textContent = state.profile.nickname || 'QQ秀玩家';
+        document.getElementById('vipBadge').textContent = `红钻LV${state.profile.red_vip_level || 7}`;
+        document.getElementById('charmPill').textContent = `魅力 ${state.charm || 920}`;
+        const g = getCurrentGender();
+        document.querySelectorAll('#genderSwitch [data-gender]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.gender === g);
+        });
+      }
+
+      function renderCatStrip() {
+        const strip = document.getElementById('catStrip');
+        strip.innerHTML = CATEGORIES.map(c =>
+          `<button class="cat-chip ${c.id === activeCat ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+        ).join('');
+      }
+
+      function renderMall() {
+        const grid = document.getElementById('mallGrid');
+        const q = (document.getElementById('mallSearch').value || '').trim().toLowerCase();
+        const uploadBtn = document.getElementById('uploadBgTrigger');
+        uploadBtn.style.display = activeCat === 'backgrounds' ? 'inline-block' : 'none';
+
+        let html = '';
+
+        // Custom uploaded backgrounds in backgrounds tab
+        if (activeCat === 'backgrounds' && state.custom_backgrounds.length > 0 && !q) {
+          html += state.custom_backgrounds.map(bg => {
+            const worn = state.current.customBg === bg.url;
+            return `
+              <div class="item-card ${worn ? 'worn' : ''}" data-custom-bg="${bg.url}">
+                ${worn ? '<span class="worn-tag">已穿</span>' : ''}
+                <div class="item-thumb"><img src="${bg.url}" alt="${bg.name}" loading="lazy" /></div>
+                <div class="item-name">${bg.name}</div>
+                <div class="item-meta"><span>自定义</span><span class="free-tag">免费</span></div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const curGender = getCurrentGender();
+        const list = catalog.filter(item => {
+          if (q && !item.name.toLowerCase().includes(q)) return false;
+          if (!q && item.category !== activeCat) return false;
+          const ig = item.gender || 'unisex';
+          if (genderFilter === 'match') return ig === curGender || ig === 'unisex';
+          if (genderFilter === 'female') return ig === 'female';
+          if (genderFilter === 'male') return ig === 'male';
+          if (genderFilter === 'unisex') return ig === 'unisex';
+          return true;
+        });
+
+        if (!list.length && !html) {
+          grid.innerHTML = '<div class="empty-tip" style="grid-column:1/-1">该分类下暂无匹配素材，可切换上方分类查看</div>';
+          return;
+        }
+
+        html += list.map(item => {
+          const worn = state.current[item.category] === item.id;
+          const fav = state.favorites.includes(item.id);
+          const ig = item.gender || 'unisex';
+          const gLabel = ig === 'male' ? '♂男' : (ig === 'female' ? '♀女' : '通用');
+          return `
+            <div class="item-card ${worn ? 'worn' : ''}" data-item-id="${item.id}">
+              ${worn ? '<span class="worn-tag">已穿</span>' : ''}
+              <button type="button" class="fav-btn ${fav ? 'active' : ''}" data-fav-id="${item.id}" title="${fav ? '取消收藏' : '加入收藏'}">${fav ? '♥' : '♡'}</button>
+              <div class="item-thumb"><img src="${item.url}" alt="${item.name}" loading="lazy" /></div>
+              <div class="item-name" title="${item.name}">${item.name}</div>
+              <div class="item-meta"><span class="gender-badge ${ig}">${gLabel}</span><span class="free-tag">免费</span></div>
+            </div>
+          `;
+        }).join('');
+
+        grid.innerHTML = html;
+      }
+
+      function renderWardrobe() {
+        const wornIds = Object.entries(state.current)
+          .filter(([k, v]) => k !== 'customBg' && v && catalogMap.has(v))
+          .map(([, v]) => catalogMap.get(v));
+
+        document.getElementById('wornCountText').textContent = `${wornIds.length} 件`;
+        const wornGrid = document.getElementById('wornGrid');
+        wornGrid.innerHTML = wornIds.length ? wornIds.map(item => `
+          <div class="item-card worn" data-item-id="${item.id}">
+            <span class="worn-tag">点击脱下</span>
+            <div class="item-thumb"><img src="${item.url}" alt="${item.name}" loading="lazy" /></div>
+            <div class="item-name">${item.name}</div>
+          </div>
+        `).join('') : '<div class="empty-tip" style="grid-column:1/-1">当前是初始素体，去原版商城挑几件吧~</div>';
+
+        const favItems = state.favorites.map(id => catalogMap.get(id)).filter(Boolean);
+        document.getElementById('favCountText').textContent = `${favItems.length} 件`;
+        const favGrid = document.getElementById('favGrid');
+        favGrid.innerHTML = favItems.length ? favItems.map(item => {
+          const worn = state.current[item.category] === item.id;
+          return `
+            <div class="item-card ${worn ? 'worn' : ''}" data-item-id="${item.id}">
+              ${worn ? '<span class="worn-tag">已穿</span>' : ''}
+              <button type="button" class="fav-btn active" data-fav-id="${item.id}" title="取消收藏">♥</button>
+              <div class="item-thumb"><img src="${item.url}" alt="${item.name}" loading="lazy" /></div>
+              <div class="item-name">${item.name}</div>
+            </div>
+          `;
+        }).join('') : '<div class="empty-tip" style="grid-column:1/-1">还没有收藏的素材，点击右上角 ♥ 即可收藏</div>';
+      }
+
+      function renderAlbum() {
+        const grid = document.getElementById('albumGrid');
+        const sel = document.getElementById('duoPartnerSelect');
+        sel.innerHTML = state.saved_looks.map(l =>
+          `<option value="${l.id}">${l.name} (${l.tag})</option>`
+        ).join('');
+        if (!duoPartnerId && state.saved_looks.length) duoPartnerId = state.saved_looks[0].id;
+        sel.value = duoPartnerId;
+
+        if (!state.saved_looks.length) {
+          grid.innerHTML = '<div class="empty-tip" style="grid-column:1/-1">相册还是空的，点击上方「保存」记录你的穿搭吧！</div>';
+          return;
+        }
+        grid.innerHTML = state.saved_looks.map(look => {
+          const lg = look.gender === 'male' ? 'male' : 'female';
+          const lgBadge = lg === 'male' ? '♂' : '♀';
+          return `
+          <div class="album-card">
+            <div class="album-preview">${renderAvatarHTML(look.outfit, lg)}</div>
+            <div class="album-name">${lgBadge} ${look.name}</div>
+            <div class="album-sub">${look.tag} · 魅力 ${look.charm || 900}</div>
+            <div class="album-actions">
+              <button class="btn-sm primary" data-wear-look="${look.id}">穿上</button>
+              <button class="btn-sm" data-duo-look="${look.id}">合影</button>
+              <button class="btn-sm danger" data-del-look="${look.id}">删</button>
+            </div>
+          </div>
+        `;
+        }).join('');
+      }
+
+      function renderProfileForm() {
+        const p = state.profile || {};
+        document.getElementById('profNickname').value = p.nickname || '';
+        document.getElementById('profGender').value = getCurrentGender();
+        document.getElementById('profQQ').value = p.qq_number || '';
+        document.getElementById('profLevel').value = p.level || 36;
+        document.getElementById('profRedVip').value = p.red_vip_level || 7;
+        document.getElementById('profStatus').value = p.status || 'online';
+        document.getElementById('profAge').value = p.age || 18;
+        document.getElementById('profConstellation').value = p.constellation || '天蝎座';
+        document.getElementById('profRegion').value = p.region || '广东 深圳';
+        document.getElementById('profSig').value = p.signature || '';
+        renderIconPicker();
+        renderQQCard();
+      }
+
+      function renderIconPicker() {
+        const litSet = new Set(Array.isArray(state.profile.icons) ? state.profile.icons : []);
+        const grid = document.getElementById('iconPickerGrid');
+        if (!grid) return;
+        grid.innerHTML = QQ_ICONS.map(ic => {
+          const isLit = litSet.has(ic.id);
+          return `<button class="icon-toggle-btn ${isLit ? 'lit' : ''}" data-icon-id="${ic.id}" style="${isLit ? `background:${ic.bg}` : ''}"><img class="qq-real-icon" src="${ic.img}" alt="${ic.short}" /> ${ic.label}</button>`;
+        }).join('');
+      }
+
+      function renderQQCard() {
+        const card = document.getElementById('qqCardPreview');
+        if (!card) return;
+        const p = state.profile || {};
+        const theme = p.card_theme || 'qq2004';
+        const g = getCurrentGender();
+        const st = STATUS_META[p.status] || STATUS_META.online;
+        const lv = Math.max(1, Math.min(999, parseInt(p.level, 10) || 36));
+        const redLv = Math.max(1, Math.min(8, parseInt(p.red_vip_level, 10) || 7));
+        const litSet = new Set(Array.isArray(p.icons) ? p.icons : []);
+        const litIcons = QQ_ICONS.filter(ic => litSet.has(ic.id));
+        const safeNick = (p.nickname || 'QQ秀玩家').replace(/</g, '&lt;');
+        const safeQQ = (p.qq_number || '20060520').replace(/</g, '&lt;');
+        const safeSig = (p.signature || '这家伙很懒，什么都没留下~').replace(/</g, '&lt;');
+        const safeRegion = (p.region || '广东 深圳').replace(/</g, '&lt;');
+        const safeConst = (p.constellation || '天蝎座').replace(/</g, '&lt;');
+
+        card.className = `qqcard theme-${theme}`;
+        document.querySelectorAll('#qqCardThemeBar [data-card-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cardTheme === theme);
+        });
+
+        const iconWallHtml = litIcons.length
+          ? litIcons.map(ic => `<span class="qq-icon-chip" title="${ic.label}"><img class="qq-card-icon" src="${ic.img}" alt="${ic.label}" /></span>`).join('')
+          : '<span style="font-size:11px;opacity:0.6;">暂未点亮图标</span>';
+
+        const genderSvg = g === 'male'
+          ? '<svg class="qqcard-gender-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="9.5" r="4" stroke="#2563EB" stroke-width="1.8"/><path d="M9.5 6.5L13.5 2.5M10.2 2.5H13.5V5.8" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '<svg class="qqcard-gender-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="6" r="4" stroke="#EC4899" stroke-width="1.8"/><path d="M8 10V14.5M5.8 12.5H10.2" stroke="#EC4899" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+        // Dedicated authentic layout for 手机QQ 2016/2018 个人名片
+        if (theme === 'mqq2016') {
+          card.innerHTML = `
+            <div class="mqq-cover">
+              <div class="mqq-top-row">
+                <span>&lt; 返回</span>
+                <button type="button" class="mqq-like-pill" id="qqCardLikeBtn">👍 ${p.likes || 520}</button>
+              </div>
+              <div class="mqq-bgm-bar">🎵 背景音乐 · 周杰伦 - 晴天</div>
+            </div>
+            <div class="mqq-profile-body">
+              <div class="mqq-show-box">${renderAvatarHTML(state.current, g)}</div>
+              <div class="qqcard-info" style="min-width:0;flex:1;">
+                <div class="qqcard-name-row">
+                  <span class="qqcard-nick" style="font-size:15px;">${safeNick}</span>
+                  <span class="qqcard-num">QQ ${safeQQ}</span>
+                </div>
+                <div class="qqcard-meta">
+                  <span class="qqcard-meta-item">${genderSvg}<span>${g === 'male' ? '男' : '女'}</span></span>
+                  <span class="qqcard-meta-item">${p.age || 18}岁</span>
+                  <span class="qqcard-meta-item">${safeConst}</span>
+                  <span class="qqcard-meta-item">${safeRegion}</span>
+                </div>
+                <div class="qqcard-level-row">
+                  <span>${levelToSymbols(lv)}</span>
+                  <span class="qqcard-level-num">LV.${lv}</span>
+                  <span style="font-size:10px;padding:1px 5px;border-radius:4px;background:#FFE4E6;color:#E11D48;font-weight:800;">红钻LV${redLv}</span>
+                </div>
+                <div class="qqcard-sig">个性签名：${safeSig}</div>
+                <div class="qqcard-icons">${iconWallHtml}</div>
+              </div>
+            </div>
+            <div class="mqq-actions">
+              <span class="mqq-act-btn">QQ电话</span>
+              <span class="mqq-act-btn primary">发消息</span>
+            </div>
+          `;
+          return;
+        }
+
+        // Dedicated authentic layout for 超级QQ秀 / 新版QQ 3D沉浸式名片
+        if (theme === 'superqq') {
+          card.innerHTML = `
+            <div class="superqq-stage-hero">
+              <div class="superqq-bubbles">
+                <span class="superqq-pill">✨ 超级QQ秀 · 小窝在线</span>
+                <button type="button" class="mqq-like-pill" id="qqCardLikeBtn">👍 ${p.likes || 520}</button>
+              </div>
+              <div class="superqq-avatar-glow">${renderAvatarHTML(state.current, g)}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+                <span class="superqq-pill">👋 拍一拍</span>
+                <span class="superqq-pill">📍 IP属地：${safeRegion.split(' ')[0]}</span>
+                <span class="superqq-pill">💎 红钻LV${redLv}</span>
+              </div>
+            </div>
+            <div class="superqq-glass-card">
+              <div class="qqcard-name-row">
+                <span class="qqcard-nick" style="color:#FFFFFF;font-size:15px;">${safeNick}</span>
+                <span class="qqcard-num" style="color:#A5B4FC;">QQ ${safeQQ}</span>
+              </div>
+              <div class="qqcard-meta">
+                <span class="qqcard-meta-item">${genderSvg}<span>${g === 'male' ? '男' : '女'}</span></span>
+                <span class="qqcard-meta-item">${p.age || 18}岁</span>
+                <span class="qqcard-meta-item">${safeConst}</span>
+                <span class="qqcard-meta-item">${safeRegion}</span>
+              </div>
+              <div class="qqcard-level-row">
+                <span>${levelToSymbols(lv)}</span>
+                <span class="qqcard-level-num" style="color:#C7D2FE;">LV.${lv}</span>
+              </div>
+              <div class="qqcard-sig">${safeSig}</div>
+              <div class="qqcard-icons">${iconWallHtml}</div>
+            </div>
+          `;
+          return;
+        }
+
+        const eraLabel = theme === 'qq2004'
+          ? 'QQ2004 个人资料'
+          : theme === 'qq2006'
+          ? 'QQ2006 个人资料'
+          : theme === 'qq2008'
+          ? 'QQ2008 个人资料'
+          : theme === 'qq2011'
+          ? 'QQ2011 空间彩云名片'
+          : theme === 'qq2013'
+          ? 'QQ2013 封面名片'
+          : theme === 'qq2015'
+          ? 'QQ2015 扁平资料卡'
+          : 'QQ2009 迷你资料卡';
+        const topExtra = (theme === 'qq2004' || theme === 'qq2006' || theme === 'qq2008')
+          ? '<span class="qqcard-win-btns"><span class="qqcard-win-btn">—</span><span class="qqcard-win-btn close-btn">×</span></span>'
+          : `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:${st.dot};display:inline-block;"></span>${st.label}</span>`;
+
+        const tabsStrip = (theme === 'qq2004' || theme === 'qq2006' || theme === 'qq2008' || theme === 'qq2011')
+          ? `<div class="qqcard-tabs-strip">
+              <span class="qqcard-tab-item active">基本资料</span>
+              <span class="qqcard-tab-item">${theme === 'qq2004' ? '联系方式' : 'QQ秀'}</span>
+              <span class="qqcard-tab-item">${theme === 'qq2004' ? '个人说明' : (theme === 'qq2006' ? '活跃天数' : '空间动态')}</span>
+              <span class="qqcard-tab-item">${theme === 'qq2004' ? 'QQ秀' : (theme === 'qq2006' ? '个人说明' : '好友印象')}</span>
+            </div>`
+          : '';
+
+        const bannerHtml = theme === 'qq2011'
+          ? `<div class="qqcard-banner">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:15px;font-weight:800;">${safeNick}</span>
+                <span style="font-size:11px;opacity:0.9;">QQ ${safeQQ}</span>
+              </div>
+              <div class="qqcard-banner-sub">${safeSig}</div>
+            </div>`
+          : theme === 'qq2013'
+          ? `<div class="qqcard-cover-2013">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:15px;font-weight:800;">${safeNick}</span>
+                <span style="font-size:11px;opacity:0.85;">QQ ${safeQQ}</span>
+              </div>
+              <div style="font-size:11px;opacity:0.85;margin-top:2px;">${safeSig}</div>
+              <div class="qqcard-tags-2013">
+                <span class="qqcard-tag-glass">✦ 2013封面名片</span>
+                <span class="qqcard-tag-glass">${safeConst}</span>
+                <span class="qqcard-tag-glass">${safeRegion}</span>
+              </div>
+            </div>`
+          : '';
+
+        const impressionsHtml = (theme === 'qq2009')
+          ? `<div class="qqcard-impressions">
+              <span class="qq-imp-tag" style="background:#3B82F6;">好友印象:</span>
+              <span class="qq-imp-tag" style="background:#EC4899;">空间常客</span>
+              <span class="qq-imp-tag" style="background:#10B981;">网吧战神</span>
+              <span class="qq-imp-tag" style="background:#F59E0B;">红钻贵族</span>
+            </div>`
+          : '';
+
+        const footLeft = theme === 'qq2004'
+          ? `<span class="qqcard-xp-btns"><span class="qqcard-xp-btn">加为好友</span><span class="qqcard-xp-btn">聊天记录</span></span>`
+          : theme === 'qq2006'
+          ? `<span>状态：${st.label} · QQ2006 经典资料</span>`
+          : theme === 'qq2008'
+          ? `<span>状态：${st.label} · 空间动态已更新</span>`
+          : theme === 'qq2009'
+          ? `<span>加为好友 · 发消息 · 进空间</span>`
+          : theme === 'qq2011'
+          ? `<span>QQ空间互踩 · 好友印象</span>`
+          : theme === 'qq2015'
+          ? `<span>发消息 · 加好友 · 进入空间</span>`
+          : `<span>QQ2013 勋章墙 · 兴趣标签</span>`;
+
+        const hideTopName = theme === 'qq2011' || theme === 'qq2013';
+
+        const extraStatsHtml = theme === 'qq2006'
+          ? `<div class="qqcard-stat-row"><span>在线状态：${st.label}</span><span>·</span><span>升级剩余：${Math.max(3, 45 - (lv % 40))}天</span></div>`
+          : theme === 'qq2008'
+          ? `<div class="qqcard-stat-row"><span>Q龄：${Math.max(1, Math.floor(lv / 6))}年</span><span>·</span><span>空间访问：${(p.likes || 520) * 3}</span></div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="qqcard-top">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><img class="qq-real-icon" src="/qqicons/qq.png" alt="QQ" /> ${eraLabel}</span>
+            ${topExtra}
+          </div>
+          ${bannerHtml}
+          ${tabsStrip}
+          <div class="qqcard-body">
+            <div class="qqcard-show-wrap">
+              <div class="qqcard-show">${renderAvatarHTML(state.current, g)}</div>
+              <span class="qqcard-show-tag"><img class="qq-real-icon" src="/qqicons/redvip.png" alt="红钻" style="width:12px;height:12px;margin-right:2px;" />红钻 LV${redLv}</span>
+            </div>
+            <div class="qqcard-info">
+              ${!hideTopName ? `<div class="qqcard-name-row">
+                <span class="qqcard-nick">${safeNick}</span>
+                <span class="qqcard-num">(${safeQQ})</span>
+              </div>` : ''}
+              <div class="qqcard-meta">
+                <span class="qqcard-meta-item">${genderSvg}<span>${g === 'male' ? '男' : '女'}</span></span>
+                <span class="qqcard-meta-item">${p.age || 18}岁</span>
+                <span class="qqcard-meta-item">${safeConst}</span>
+                <span class="qqcard-meta-item">${safeRegion}</span>
+              </div>
+              <div class="qqcard-level-row">
+                <span>${levelToSymbols(lv)}</span>
+                <span class="qqcard-level-num">LV.${lv}</span>
+              </div>
+              ${extraStatsHtml}
+              ${!hideTopName ? `<div class="qqcard-sig">${theme === 'qq2004' ? '个人说明：' : '签名：'}${safeSig}</div>` : ''}
+              ${impressionsHtml}
+              <div class="qqcard-icons">${iconWallHtml}</div>
+            </div>
+          </div>
+          <div class="qqcard-foot">
+            <span style="opacity:0.85;">${footLeft}</span>
+            <button type="button" class="qqcard-like-btn" id="qqCardLikeBtn">👍 赞 ${p.likes || 520}</button>
+          </div>
+        `;
+      }
+
+      function renderQQChat() {
+        document.getElementById('qqChatTitle').textContent = `与 冰蓝の泪 聊天中 - QQ2006`;
+        document.getElementById('qqChatShow').innerHTML = renderAvatarHTML(state.current, getCurrentGender());
+        document.getElementById('qqChatLevel').textContent = `LV${state.profile.level || 36} · 红钻LV${state.profile.red_vip_level || 7}`;
+        const log = document.getElementById('qqChatLog');
+        log.innerHTML = chatMessages.map(m => `
+          <div class="qq-msg">
+            <div class="qq-msg-head">${m.name} ${m.time}</div>
+            <div>${m.text}</div>
+          </div>
+        `).join('');
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function renderAll() {
+        renderStage();
+        renderCatStrip();
+        renderMall();
+        renderWardrobe();
+        renderAlbum();
+        renderProfileForm();
+      }
+
+      // ===== Sync & Wear Logic =====
+      function scheduleSyncCurrent() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          const data = await apiFetch('/api/current', {
+            method: 'PUT',
+            body: JSON.stringify(state.current),
+          });
+          if (data && typeof data.charm === 'number') {
+            state.charm = data.charm;
+            renderStageMeta();
+          }
+        }, 250);
+      }
+
+      function toggleWearItem(itemId) {
+        const item = catalogMap.get(itemId);
+        if (!item) return;
+        const cat = item.category;
+        if (state.current[cat] === itemId) {
+          state.current[cat] = '';
+        } else {
+          state.current[cat] = itemId;
+          if (cat === 'outfit') {
+            state.current.top = '';
+            state.current.bottom = '';
+          } else if (cat === 'top' || cat === 'bottom') {
+            state.current.outfit = '';
+          } else if (cat === 'head-set') {
+            state.current.frontHair = '';
+            state.current.backHair = '';
+            state.current.makeup = '';
+          } else if (cat === 'frontHair' || cat === 'backHair' || cat === 'makeup') {
+            state.current['head-set'] = '';
+          } else if (cat === 'backgrounds') {
+            state.current.customBg = '';
+          }
+        }
+        renderStage();
+        renderMall();
+        renderWardrobe();
+        scheduleSyncCurrent();
+      }
+
+      // ===== Export PNG =====
+      function loadImg(url) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+      }
+
+      async function drawOutfitToCtx(ctx, outfit, gender, offsetX, w, h) {
+        const layers = resolveLayers(outfit, gender);
+        for (const l of layers) {
+          const img = await loadImg(l.url);
+          if (!img) continue;
+          ctx.drawImage(img, offsetX, 0, w, h);
+        }
+      }
+
+      // ===== Export PNG to Album (In-App Modal + Web Share API, Never Navigates Away) =====
+      let lastExportBlob = null;
+      let lastExportFilename = 'qqshow.png';
+      let lastExportTitle = '复刻QQ秀';
+
+      function openExportModal(canvas, filename, title) {
+        const dataUrl = canvas.toDataURL('image/png');
+        document.getElementById('exportModalTitle').textContent = title;
+        document.getElementById('exportPreviewImg').src = dataUrl;
+        lastExportFilename = filename;
+        lastExportTitle = title;
+        canvas.toBlob((blob) => {
+          lastExportBlob = blob;
+        }, 'image/png');
+        document.getElementById('exportModal').classList.add('open');
+      }
+
+      document.getElementById('shareToAlbumBtn').addEventListener('click', async () => {
+        if (!lastExportBlob) {
+          showToast('图片准备中，请稍候重试');
+          return;
+        }
+        const file = new File([lastExportBlob], lastExportFilename, { type: 'image/png' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: lastExportTitle });
+            showToast('已唤起系统相册/分享保存');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        showToast('请直接长按上方图片，选择「保存到相册」');
+      });
+
+      document.getElementById('fallbackDownloadBtn').addEventListener('click', () => {
+        if (!lastExportBlob) return;
+        const url = URL.createObjectURL(lastExportBlob);
+        const link = document.createElement('a');
+        link.download = lastExportFilename;
+        link.href = url;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 1200);
+        showToast('已开始保存图片文件');
+      });
+
+      async function exportPng() {
+        const scale = 3;
+        const singleW = 140 * scale;
+        const singleH = 226 * scale;
+        const canvas = document.createElement('canvas');
+        canvas.width = duoMode ? singleW * 2 : singleW;
+        canvas.height = singleH;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await drawOutfitToCtx(ctx, state.current, getCurrentGender(), 0, singleW, singleH);
+        if (duoMode) {
+          const partner = state.saved_looks.find(l => l.id === duoPartnerId) || state.saved_looks[0];
+          const pg = partner && partner.gender ? partner.gender : 'female';
+          await drawOutfitToCtx(ctx, partner ? partner.outfit : state.current, pg, singleW, singleW, singleH);
+        }
+
+        openExportModal(canvas, `qqshow-${Date.now()}.png`, '保存 QQ 秀到相册');
+      }
+
+      // ===== Export QQ 2007-2013 Profile Card PNG =====
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      async function exportQQCardPng() {
+        const p = state.profile || {};
+        const theme = p.card_theme || 'qq2004';
+        const g = getCurrentGender();
+        const st = STATUS_META[p.status] || STATUS_META.online;
+        const lv = Math.max(1, Math.min(999, parseInt(p.level, 10) || 36));
+        const redLv = Math.max(1, Math.min(8, parseInt(p.red_vip_level, 10) || 7));
+        const litSet = new Set(Array.isArray(p.icons) ? p.icons : []);
+        const litIcons = QQ_ICONS.filter(ic => litSet.has(ic.id));
+
+        const W = 760;
+        const H = 460;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background gradient by era
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        const isDarkCard = theme === 'qq2013';
+        if (theme === 'qq2004') {
+          bgGrad.addColorStop(0, '#F7F6F0');
+          bgGrad.addColorStop(1, '#ECE9D8');
+        } else if (theme === 'qq2006') {
+          bgGrad.addColorStop(0, '#EAF2FC');
+          bgGrad.addColorStop(1, '#E3ECF8');
+        } else if (theme === 'qq2008') {
+          bgGrad.addColorStop(0, '#DCEBFF');
+          bgGrad.addColorStop(1, '#E7F0FA');
+        } else if (theme === 'qq2011') {
+          bgGrad.addColorStop(0, '#FFF1F7');
+          bgGrad.addColorStop(0.5, '#FFFFFF');
+          bgGrad.addColorStop(1, '#E0F2FE');
+        } else if (theme === 'qq2013') {
+          bgGrad.addColorStop(0, '#1E293B');
+          bgGrad.addColorStop(0.6, '#0F172A');
+          bgGrad.addColorStop(1, '#1E1B4B');
+        } else if (theme === 'qq2015') {
+          bgGrad.addColorStop(0, '#FFFFFF');
+          bgGrad.addColorStop(1, '#F8FAFC');
+        } else {
+          bgGrad.addColorStop(0, '#E0F2FE');
+          bgGrad.addColorStop(0.5, '#FFFFFF');
+          bgGrad.addColorStop(1, '#EFF6FF');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top QQ bar
+        const barGrad = ctx.createLinearGradient(0, 0, W, 0);
+        if (theme === 'qq2004') {
+          barGrad.addColorStop(0, '#245EDC');
+          barGrad.addColorStop(1, '#13358E');
+        } else if (theme === 'qq2006') {
+          barGrad.addColorStop(0, '#3B82F6');
+          barGrad.addColorStop(1, '#1E40AF');
+        } else if (theme === 'qq2011') {
+          barGrad.addColorStop(0, '#EC4899');
+          barGrad.addColorStop(0.55, '#8B5CF6');
+          barGrad.addColorStop(1, '#3B82F6');
+        } else if (theme === 'qq2013') {
+          barGrad.addColorStop(0, '#0F172A');
+          barGrad.addColorStop(1, '#1D4ED8');
+        } else if (theme === 'qq2015') {
+          barGrad.addColorStop(0, '#12B7F5');
+          barGrad.addColorStop(1, '#12B7F5');
+        } else {
+          barGrad.addColorStop(0, '#5BA8F0');
+          barGrad.addColorStop(1, '#2472C8');
+        }
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(0, 0, W, 46);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 18px "Microsoft YaHei", sans-serif';
+        const eraLabel = theme === 'qq2004'
+          ? 'QQ2004 个人资料'
+          : theme === 'qq2006'
+          ? 'QQ2006 个人资料'
+          : theme === 'qq2008'
+          ? 'QQ2008 个人资料'
+          : theme === 'qq2011'
+          ? 'QQ2011 空间彩云资料卡'
+          : theme === 'qq2013'
+          ? 'QQ2013 个人名片'
+          : theme === 'qq2015'
+          ? 'QQ2015 扁平资料卡'
+          : 'QQ2009 迷你资料卡';
+        ctx.fillText(`🐧 ${eraLabel}`, 20, 29);
+
+        // Status dot & label
+        ctx.fillStyle = st.dot;
+        ctx.beginPath();
+        ctx.arc(W - 92, 23, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 15px "Microsoft YaHei", sans-serif';
+        ctx.fillText(st.label, W - 78, 28);
+
+        // Left: QQ Show Avatar Box (140x226 scaled 1.45 -> 203x328)
+        const showX = 24;
+        const showY = 66;
+        const showW = 203;
+        const showH = 328;
+        ctx.save();
+        roundRectPath(ctx, showX, showY, showW, showH, 10);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.clip();
+        ctx.imageSmoothingEnabled = false;
+        const layers = resolveLayers(state.current, g);
+        for (const l of layers) {
+          const img = await loadImg(l.url);
+          if (img) ctx.drawImage(img, showX, showY, showW, showH);
+        }
+        ctx.restore();
+        ctx.strokeStyle = isDarkCard ? '#3B82F6' : '#93C5FD';
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, showX, showY, showW, showH, 10);
+        ctx.stroke();
+
+        // Red VIP pill under QQ Show
+        roundRectPath(ctx, showX + 46, showY + showH + 10, 110, 26, 13);
+        ctx.fillStyle = '#E11D48';
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 13px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`红钻贵族 LV${redLv}`, showX + 101, showY + showH + 28);
+        ctx.textAlign = 'left';
+
+        // Right: Profile Text Info
+        const rx = 250;
+        const rw = W - rx - 24;
+        const ink = isDarkCard ? '#F8FAFC' : '#0F172A';
+        const muted = isDarkCard ? '#CBD5E1' : '#475569';
+
+        // Nickname + QQ Number
+        ctx.fillStyle = ink;
+        ctx.font = 'bold 26px "Microsoft YaHei", sans-serif';
+        ctx.fillText(p.nickname || 'QQ秀玩家', rx, 96);
+
+        ctx.fillStyle = muted;
+        ctx.font = 'bold 15px "Microsoft YaHei", sans-serif';
+        ctx.fillText(`QQ: ${p.qq_number || '20060520'}   ·   ${g === 'male' ? '♂ 男' : '♀ 女'}   ${p.age || 18}岁   ${p.constellation || '天蝎座'}   ${p.region || '广东 深圳'}`, rx, 126);
+
+        // Level symbols
+        const lvSymbols = levelToSymbols(lv);
+        ctx.font = 'bold 14px "Microsoft YaHei", sans-serif';
+        const lvLabel = `LV.${lv}`;
+        const lvLabelW = ctx.measureText(lvLabel).width;
+        const maxSymW = Math.max(80, rw - lvLabelW - 14);
+        ctx.font = '20px "Microsoft YaHei", sans-serif';
+        const symW = Math.min(maxSymW, ctx.measureText(lvSymbols).width);
+        ctx.fillText(lvSymbols, rx, 160, maxSymW);
+        ctx.fillStyle = isDarkCard ? '#FBBF24' : '#D97706';
+        ctx.font = 'bold 14px "Microsoft YaHei", sans-serif';
+        ctx.fillText(lvLabel, rx + symW + 10, 158);
+
+        // Signature box
+        roundRectPath(ctx, rx, 178, rw, 70, 10);
+        ctx.fillStyle = isDarkCard ? 'rgba(255,255,255,0.08)' : 'rgba(37,99,235,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = isDarkCard ? 'rgba(148,163,184,0.35)' : 'rgba(37,99,235,0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = ink;
+        ctx.font = '15px "Microsoft YaHei", sans-serif';
+        const sigText = `✍ 签名档：${p.signature || '这家伙很懒，什么都没留下~'}`;
+        // Simple 2-line wrap
+        const maxChars = 28;
+        if (sigText.length <= maxChars) {
+          ctx.fillText(sigText, rx + 12, 218);
+        } else {
+          ctx.fillText(sigText.slice(0, maxChars), rx + 12, 206);
+          ctx.fillText(sigText.slice(maxChars, maxChars * 2), rx + 12, 232);
+        }
+
+        // Lit Icons Wall (pure icons only, matching real QQ profile cards)
+        ctx.fillStyle = muted;
+        ctx.font = 'bold 13px "Microsoft YaHei", sans-serif';
+        ctx.fillText(`已点亮官方图标 (${litIcons.length}/${QQ_ICONS.length})`, rx, 274);
+
+        let ix = rx;
+        let iy = 286;
+        const iconBox = 28;
+        for (const ic of litIcons) {
+          if (ix + iconBox > rx + rw) {
+            ix = rx;
+            iy += 32;
+            if (iy > 382) break;
+          }
+          roundRectPath(ctx, ix, iy, iconBox, iconBox, 6);
+          ctx.fillStyle = isDarkCard ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.92)';
+          ctx.fill();
+          ctx.strokeStyle = isDarkCard ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.38)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          const iconImg = await loadImg(ic.img);
+          if (iconImg) {
+            ctx.drawImage(iconImg, ix + 4, iy + 4, 20, 20);
+          }
+          ix += iconBox + 6;
+        }
+
+        // Bottom footer
+        ctx.fillStyle = isDarkCard ? 'rgba(15,23,42,0.75)' : 'rgba(255,255,255,0.65)';
+        ctx.fillRect(0, H - 38, W, 38);
+        ctx.fillStyle = muted;
+        ctx.font = '13px "Microsoft YaHei", sans-serif';
+        ctx.fillText(`复刻QQ秀  ·  ${eraLabel}`, 24, H - 14);
+        ctx.fillStyle = isDarkCard ? '#FDA4AF' : '#E11D48';
+        ctx.font = 'bold 14px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`👍 名片赞 ${p.likes || 520}`, W - 24, H - 14);
+        ctx.textAlign = 'left';
+
+        openExportModal(canvas, `qq-card-${p.qq_number || '2006'}.png`, '保存 QQ 名片到相册');
+      }
+
+      // ===== Events =====
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+          document.getElementById(`panel-${tab}`).classList.add('active');
+          document.documentElement.classList.toggle('tab-profile', tab === 'profile');
+          const mc = document.getElementById('mallControls');
+          if (mc) mc.classList.toggle('active', tab === 'mall');
+          const pc = document.getElementById('profileStickyCard');
+          if (pc) pc.classList.toggle('active', tab === 'profile');
+          if (tab === 'profile' && !hasEnteredProfile) {
+            hasEnteredProfile = true;
+            state.profile.card_theme = 'qq2004';
+            renderQQCard();
+          }
+          const sb = document.getElementById('scrollBody');
+          if (sb) sb.scrollTop = 0;
+        });
+      });
+
+      // ===== Desktop Mouse Horizontal Scroll (Wheel + Drag) for Any Overflowing Strip =====
+      function enableDesktopHorizontalScroll(el) {
+        if (!el) return;
+        el.addEventListener('wheel', (e) => {
+          if (el.scrollWidth <= el.clientWidth) return;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            el.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+
+        let isDown = false;
+        let startX = 0;
+        let scrollLeft = 0;
+        let dragged = false;
+        el.addEventListener('mousedown', (e) => {
+          if (e.button !== 0 || el.scrollWidth <= el.clientWidth) return;
+          isDown = true;
+          dragged = false;
+          startX = e.pageX - el.offsetLeft;
+          scrollLeft = el.scrollLeft;
+        });
+        window.addEventListener('mouseup', () => { isDown = false; });
+        el.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          const x = e.pageX - el.offsetLeft;
+          const walk = x - startX;
+          if (Math.abs(walk) > 4) {
+            dragged = true;
+            e.preventDefault();
+            el.scrollLeft = scrollLeft - walk;
+          }
+        });
+        el.addEventListener('click', (e) => {
+          if (dragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragged = false;
+          }
+        }, true);
+      }
+      ['catStrip', 'genderFilterBar', 'qqCardThemeBar'].forEach(id => {
+        enableDesktopHorizontalScroll(document.getElementById(id));
+      });
+
+      // ===== Desktop Keyboard Shortcuts =====
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+          return;
+        }
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (document.querySelector('.modal-backdrop.open')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'r') {
+          document.getElementById('randomBtn').click();
+        } else if (k === 's') {
+          e.preventDefault();
+          document.getElementById('saveLookBtn').click();
+        } else if (k === 'e') {
+          document.getElementById('exportBtn').click();
+        }
+      });
+
+      document.getElementById('lookNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('confirmSaveLookBtn').click();
+      });
+
+      document.getElementById('qqChatInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('qqChatSendBtn').click();
+      });
+
+      document.getElementById('genderSwitch').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-gender]');
+        if (!btn) return;
+        const targetGender = btn.dataset.gender;
+        if (targetGender === getCurrentGender()) return;
+        const isFirstVisit = !visitedGenders.has(targetGender);
+        visitedGenders.add(targetGender);
+        const data = await apiFetch('/api/gender', {
+          method: 'PUT',
+          body: JSON.stringify({ gender: targetGender, reset_outfit: true, clear_outfit: isFirstVisit }),
+        });
+        if (data && data.current) {
+          state.profile.gender = targetGender;
+          state.current = data.current;
+          state.charm = data.charm;
+          renderAll();
+          const gIcon = targetGender === 'male'
+            ? '<svg style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin:0 2px;" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="9.5" r="4" stroke="#60A5FA" stroke-width="1.8"/><path d="M9.5 6.5L13.5 2.5M10.2 2.5H13.5V5.8" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : '<svg style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin:0 2px;" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="6" r="4" stroke="#F472B6" stroke-width="1.8"/><path d="M8 10V14.5M5.8 12.5H10.2" stroke="#F472B6" stroke-width="1.8" stroke-linecap="round"/></svg>';
+          showToast(`<span style="display:inline-flex;align-items:center;gap:4px;">已切换为 ${gIcon} ${targetGender === 'male' ? '男生角色' : '女生角色'}</span>`, true);
+        }
+      });
+
+      document.getElementById('genderFilterBar').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-gfilter]');
+        if (!chip) return;
+        genderFilter = chip.dataset.gfilter;
+        document.querySelectorAll('#genderFilterBar .gf-chip').forEach(c => {
+          c.classList.toggle('active', c.dataset.gfilter === genderFilter);
+        });
+        renderMall();
+      });
+
+      document.getElementById('catStrip').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-cat]');
+        if (!chip) return;
+        activeCat = chip.dataset.cat;
+        document.getElementById('mallSearch').value = '';
+        renderCatStrip();
+        renderMall();
+      });
+
+      document.getElementById('mallSearch').addEventListener('input', renderMall);
+
+      async function handleItemGridClick(e) {
+        const favBtn = e.target.closest('[data-fav-id]');
+        if (favBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const data = await apiFetch('/api/favorites/toggle', {
+            method: 'POST',
+            body: JSON.stringify({ item_id: favBtn.dataset.favId }),
+          });
+          if (data && Array.isArray(data.favorites)) {
+            state.favorites = data.favorites;
+            renderMall();
+            renderWardrobe();
+            showToast(data.favorited ? '已加入收藏 ♥' : '已取消收藏');
+          }
+          return;
+        }
+        const cbg = e.target.closest('[data-custom-bg]');
+        if (cbg) {
+          const url = cbg.dataset.customBg;
+          state.current.customBg = state.current.customBg === url ? '' : url;
+          renderStage();
+          renderMall();
+          scheduleSyncCurrent();
+          return;
+        }
+        const card = e.target.closest('[data-item-id]');
+        if (card) toggleWearItem(card.dataset.itemId);
+      }
+
+      document.getElementById('mallGrid').addEventListener('click', handleItemGridClick);
+      document.getElementById('wornGrid').addEventListener('click', handleItemGridClick);
+      document.getElementById('favGrid').addEventListener('click', handleItemGridClick);
+
+      document.getElementById('randomBtn').addEventListener('click', async () => {
+        const data = await apiFetch('/api/randomize', {
+          method: 'POST',
+          body: JSON.stringify({ gender: getCurrentGender() }),
+        });
+        if (data && data.current) {
+          state.current = data.current;
+          state.charm = data.charm;
+          renderStage();
+          renderMall();
+          renderWardrobe();
+          showToast(`已随机搭配一套${getCurrentGender() === 'male' ? '男生' : '女生'} QQ 秀！`);
+        }
+      });
+
+      document.getElementById('clearOutfitBtn').addEventListener('click', () => {
+        state.current = {};
+        renderStage();
+        renderMall();
+        renderWardrobe();
+        scheduleSyncCurrent();
+        showToast('已卸装回到经典初始素体');
+      });
+
+      document.getElementById('duoBtn').addEventListener('click', () => {
+        duoMode = !duoMode;
+        renderStage();
+      });
+
+      document.getElementById('resetDuoBtn').addEventListener('click', () => {
+        duoMode = false;
+        renderStage();
+      });
+
+      document.getElementById('duoPartnerSelect').addEventListener('change', (e) => {
+        duoPartnerId = e.target.value;
+        renderStage();
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', exportPng);
+
+      document.getElementById('saveLookBtn').addEventListener('click', () => {
+        document.getElementById('lookNameInput').value = '';
+        document.getElementById('saveModal').classList.add('open');
+      });
+
+      document.getElementById('confirmSaveLookBtn').addEventListener('click', async () => {
+        const name = document.getElementById('lookNameInput').value.trim();
+        const tag = document.getElementById('lookTagSelect').value;
+        if (!name) {
+          showToast('请先给这套 QQ 秀起个名字');
+          return;
+        }
+        const data = await apiFetch('/api/looks', {
+          method: 'POST',
+          body: JSON.stringify({ name, tag, gender: getCurrentGender(), style: 'pixel', outfit: state.current }),
+        });
+        if (data && data.looks) {
+          state.saved_looks = data.looks;
+          renderAlbum();
+          document.getElementById('saveModal').classList.remove('open');
+          showToast(`已保存形象「${name}」`);
+        }
+      });
+
+      document.getElementById('albumGrid').addEventListener('click', async (e) => {
+        const wearBtn = e.target.closest('[data-wear-look]');
+        if (wearBtn) {
+          const look = state.saved_looks.find(l => l.id === wearBtn.dataset.wearLook);
+          if (look) {
+            const lg = look.gender === 'male' ? 'male' : 'female';
+            if (lg !== getCurrentGender()) {
+              state.profile.gender = lg;
+              await apiFetch('/api/gender', {
+                method: 'PUT',
+                body: JSON.stringify({ gender: lg, reset_outfit: false }),
+              });
+            }
+            state.current = { ...look.outfit };
+            renderAll();
+            scheduleSyncCurrent();
+            showToast(`已换上「${look.name}」`);
+          }
+          return;
+        }
+        const duoLookBtn = e.target.closest('[data-duo-look]');
+        if (duoLookBtn) {
+          duoPartnerId = duoLookBtn.dataset.duoLook;
+          duoMode = true;
+          document.getElementById('duoPartnerSelect').value = duoPartnerId;
+          renderStage();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('已开启双人合影');
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-look]');
+        if (delBtn) {
+          const data = await apiFetch(`/api/looks/${delBtn.dataset.delLook}`, { method: 'DELETE' });
+          if (data && data.looks) {
+            state.saved_looks = data.looks;
+            renderAlbum();
+            showToast('已删除该形象');
+          }
+        }
+      });
+
+      document.getElementById('qqChatBtn').addEventListener('click', () => {
+        renderQQChat();
+        document.getElementById('qqChatModal').classList.add('open');
+      });
+
+      document.getElementById('qqChatSendBtn').addEventListener('click', () => {
+        const input = document.getElementById('qqChatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        const now = new Date();
+        const t = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+        chatMessages.push({ from: 'me', name: state.profile.nickname, time: t, text });
+        input.value = '';
+        renderQQChat();
+      });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+      });
+
+      // ===== QQ Card Interactive Events =====
+      function syncProfileFromInputs() {
+        state.profile.nickname = document.getElementById('profNickname').value.trim() || 'QQ秀玩家';
+        state.profile.qq_number = document.getElementById('profQQ').value.trim() || '20060520';
+        state.profile.level = Math.max(1, Math.min(999, parseInt(document.getElementById('profLevel').value, 10) || 36));
+        state.profile.red_vip_level = Math.max(1, Math.min(8, parseInt(document.getElementById('profRedVip').value, 10) || 7));
+        state.profile.status = document.getElementById('profStatus').value || 'online';
+        state.profile.age = Math.max(1, Math.min(99, parseInt(document.getElementById('profAge').value, 10) || 18));
+        state.profile.constellation = document.getElementById('profConstellation').value || '天蝎座';
+        state.profile.region = document.getElementById('profRegion').value.trim() || '广东 深圳';
+        state.profile.signature = document.getElementById('profSig').value.trim();
+        renderQQCard();
+        renderStageMeta();
+      }
+
+      ['profNickname', 'profQQ', 'profLevel', 'profRedVip', 'profStatus', 'profAge', 'profConstellation', 'profRegion', 'profSig'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', syncProfileFromInputs);
+          el.addEventListener('change', syncProfileFromInputs);
+        }
+      });
+
+      document.getElementById('qqCardThemeBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-card-theme]');
+        if (!btn) return;
+        state.profile.card_theme = btn.dataset.cardTheme;
+        renderQQCard();
+      });
+
+      document.getElementById('iconPickerGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-icon-id]');
+        if (!btn) return;
+        const id = btn.dataset.iconId;
+        const list = Array.isArray(state.profile.icons) ? [...state.profile.icons] : [];
+        const idx = list.indexOf(id);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(id);
+        state.profile.icons = list;
+        renderIconPicker();
+        renderQQCard();
+      });
+
+      document.getElementById('litAllBtn').addEventListener('click', () => {
+        state.profile.icons = QQ_ICONS.map(i => i.id);
+        renderIconPicker();
+        renderQQCard();
+        showToast(`已一键点亮全部 ${QQ_ICONS.length} 个经典图标！`);
+      });
+
+      document.getElementById('litClassicBtn').addEventListener('click', () => {
+        state.profile.icons = ['vip', 'red', 'yellow', 'blue', 'green', 'qzone', 'pet', 'farm', 'cf', 'dnf', 'speed', 'x5'];
+        renderIconPicker();
+        renderQQCard();
+        showToast('已恢复经典标配图标');
+      });
+
+      document.getElementById('litClearBtn').addEventListener('click', () => {
+        state.profile.icons = [];
+        renderIconPicker();
+        renderQQCard();
+        showToast('已一键清除全部点亮图标');
+      });
+
+      document.getElementById('qqCardPreview').addEventListener('click', (e) => {
+        if (e.target.closest('#qqCardLikeBtn')) {
+          state.profile.likes = (Number(state.profile.likes) || 520) + 1;
+          renderQQCard();
+          showToast('名片赞 +1！');
+        }
+      });
+
+      document.getElementById('exportCardBtn').addEventListener('click', exportQQCardPng);
+
+      document.querySelectorAll('[data-deco]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [pre, suf] = btn.dataset.deco.split('|');
+          const inp = document.getElementById('profNickname');
+          inp.value = `${pre}${inp.value.trim()}${suf || ''}`.slice(0, 24);
+          syncProfileFromInputs();
+        });
+      });
+
+      document.getElementById('martianNameBtn').addEventListener('click', () => {
+        const inp = document.getElementById('profNickname');
+        inp.value = toMartian(inp.value);
+        syncProfileFromInputs();
+      });
+
+      document.getElementById('martianSigBtn').addEventListener('click', () => {
+        const inp = document.getElementById('profSig');
+        inp.value = toMartian(inp.value);
+        syncProfileFromInputs();
+      });
+
+      document.getElementById('randomSigBtn').addEventListener('click', () => {
+        document.getElementById('profSig').value = CLASSIC_SIGS[Math.floor(Math.random() * CLASSIC_SIGS.length)];
+        syncProfileFromInputs();
+      });
+
+      document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+        const payload = {
+          nickname: document.getElementById('profNickname').value.trim() || 'QQ秀玩家',
+          qq_number: document.getElementById('profQQ').value.trim() || '20060520',
+          level: Math.max(1, Math.min(999, parseInt(document.getElementById('profLevel').value, 10) || 36)),
+          red_vip_level: Math.max(1, Math.min(8, parseInt(document.getElementById('profRedVip').value, 10) || 7)),
+          signature: document.getElementById('profSig').value.trim(),
+          status: document.getElementById('profStatus').value || 'online',
+          gender: document.getElementById('profGender').value === 'male' ? 'male' : 'female',
+          style: 'pixel',
+          card_theme: state.profile.card_theme || 'qq2004',
+          region: document.getElementById('profRegion').value.trim() || '广东 深圳',
+          age: Math.max(1, Math.min(99, parseInt(document.getElementById('profAge').value, 10) || 18)),
+          constellation: document.getElementById('profConstellation').value || '天蝎座',
+          likes: Number(state.profile.likes) || 520,
+          icons: Array.isArray(state.profile.icons) ? state.profile.icons : [],
+        };
+        const data = await apiFetch('/api/profile', {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+        if (data && data.profile) {
+          state.profile = data.profile;
+          renderAll();
+          showToast('QQ 名片设定已保存');
+        }
+      });
+
+      document.getElementById('uploadBgTrigger').addEventListener('click', () => {
+        document.getElementById('uploadBgInput').click();
+      });
+
+      document.getElementById('uploadBgInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const name = file.name.replace(/\.[^.]+$/, '').slice(0, 16) || '自定义背景';
+          const data = await apiFetch('/api/custom-bg', {
+            method: 'POST',
+            body: JSON.stringify({ name, data_url: reader.result }),
+          });
+          if (data && data.background) {
+            state.custom_backgrounds = data.custom_backgrounds;
+            state.current.customBg = data.background.url;
+            renderStage();
+            renderMall();
+            showToast('背景上传成功，已自动应用');
+          }
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // ===== Init =====
+      async function init() {
+        const [catData, stateData] = await Promise.all([
+          apiFetch('/api/catalog'),
+          apiFetch('/api/state'),
+        ]);
+        if (catData && Array.isArray(catData.items)) {
+          catalog = catData.items;
+          catalogMap = new Map(catalog.map(i => [i.id, i]));
+          defaultLayers = catData.defaults || {};
+          defaultsByGender = catData.defaults_by_gender || { female: defaultLayers, male: defaultLayers };
+        }
+        if (stateData) {
+          state = { ...state, ...stateData };
+        }
+        // 启动后首次点开默认初始形象（无穿搭），并记录当前性别已访问
+        state.current = {};
+        state.charm = 320;
+        visitedGenders.add(getCurrentGender());
+        renderAll();
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>

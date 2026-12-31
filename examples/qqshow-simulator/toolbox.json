@@ -1,0 +1,31 @@
+{
+  "id": "qqshow-simulator",
+  "name": "QQ秀模拟器",
+  "short_name": "QQ秀模拟器",
+  "description": "复刻经典 QQ秀 纸娃娃换装系统：1300+ 像素/复古素材、男女双性别与红钻 LV8 免费试穿、相册合影、QQ2004–2015 经典名片与 70 个业务/游戏图标点亮，支持桌面小组件。",
+  "version": "1.0.0",
+  "icon": "sparkles",
+  "accent_color": "#E11D48",
+  "category": "wish",
+  "data_dir": "./data",
+  "enabled": true,
+  "auto_start": false,
+  "capabilities": ["mobile-web", "lan-access", "theme-sync"],
+  "widget": {
+    "title": "QQ秀模拟器",
+    "endpoint": "/api/widget",
+    "default_size": "2x2"
+  },
+  "server": {
+    "command": "{python}",
+    "args": ["-m", "uvicorn", "app:app", "--host", "{host}", "--port", "{port}"],
+    "cwd": ".",
+    "env": {},
+    "port": 8808,
+    "host": "0.0.0.0",
+    "health_path": "/api/health",
+    "desktop_path": "/",
+    "mobile_path": "/",
+    "extra_links": []
+  }
+}

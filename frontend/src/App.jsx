@@ -101,6 +101,10 @@ export default function App() {
   const [installOpen, setInstallOpen] = useState(false)
   const [copiedUrl, setCopiedUrl] = useState('')
   const [tunnelBusy, setTunnelBusy] = useState(false)
+  const [tunnelProbe, setTunnelProbe] = useState({ status: 'idle', latencyMs: 0, error: '' }) // idle | checking | ready | failed
+  const [tunnelRetesting, setTunnelRetesting] = useState(false)
+  const [probeDots, setProbeDots] = useState(1) // cycles 1 -> 2 -> 3 while checking
+  const tunnelProbeTimerRef = useRef(null)
   const [customIpInput, setCustomIpInput] = useState('')
   const [pinInput, setPinInput] = useState('')
   const [activeAppId, setActiveAppId] = useState(null) // 'musicmg' | 'bookmg' | 'douban' | null
@@ -162,6 +166,8 @@ export default function App() {
       ])
       setSysInfo(info)
       setSettings(cfg)
+      setCustomIpInput(cfg.preferred_ip || '')
+      setPinInput(cfg.tunnel_pin || '')
       applyTheme(cfg.theme)
       setPlugins(plug.plugins || [])
       setAutostart(autoSt)
@@ -275,9 +281,7 @@ export default function App() {
   const getOpenUrl = (plugin) => {
     if (localClient) return plugin.urls.local_url
     const mPath = plugin.server.mobile_path || '/'
-    const isWish = plugin.category === 'wish'
-    const extra = isWish ? '&embed=1&toolbox=%2Ftb-home' : ''
-    return `/go/${plugin.id}?theme=${encodeURIComponent(settings.theme)}&path=${encodeURIComponent(mPath)}${extra}`
+    return `/go/${plugin.id}?theme=${encodeURIComponent(settings.theme)}&path=${encodeURIComponent(mPath)}&embed=1&toolbox=%2Ftb-home`
   }
 
   const openPlugin = async (plugin) => {
@@ -329,14 +333,18 @@ export default function App() {
           targetUrl += `&autoplay_track=${encodeURIComponent(handoff.id)}&seek=${encodeURIComponent(handoff.time.toFixed(1))}&autoplay=${handoff.playing ? '1' : '0'}`
         }
         setMusicSession({ url: targetUrl })
-      } else if (handoff) {
-        try {
-          musicIframeRef.current?.contentWindow?.__MUSICMG_LIVE__?.handoffTrack?.(
-            handoff.id,
-            handoff.time,
-            handoff.playing
-          )
-        } catch {}
+      } else {
+        // Reusing kept-alive MusicMG iframe: switch active proxy cookie back to musicmg without reloading!
+        fetch('/tb-api/active-app/musicmg', { method: 'POST', credentials: 'same-origin' }).catch(() => {})
+        if (handoff) {
+          try {
+            musicIframeRef.current?.contentWindow?.__MUSICMG_LIVE__?.handoffTrack?.(
+              handoff.id,
+              handoff.time,
+              handoff.playing
+            )
+          } catch {}
+        }
       }
       setOtherApp(null)
       setActiveAppId('musicmg')
@@ -364,17 +372,113 @@ export default function App() {
     }
   }, [plugins, settings.theme, localClient, musicSession])
 
+  const stopTunnelProbeLoop = useCallback(() => {
+    if (tunnelProbeTimerRef.current) {
+      clearTimeout(tunnelProbeTimerRef.current)
+      tunnelProbeTimerRef.current = null
+    }
+  }, [])
+
+  const runTunnelProbeLoop = useCallback(async (attempt = 0) => {
+    stopTunnelProbeLoop()
+    setTunnelProbe((p) =>
+      p.status === 'ready'
+        ? p
+        : { status: 'checking', latencyMs: 0, error: p.error || '正在验证公网连通性...' }
+    )
+    try {
+      const res = await api.probeTunnel()
+      if (!res.running) {
+        setTunnelProbe({ status: 'idle', latencyMs: 0, error: '' })
+        return
+      }
+      if (res.ready) {
+        setTunnelProbe({ status: 'ready', latencyMs: res.latency_ms || 0, error: '' })
+        return
+      }
+      if (attempt < 45) {
+        setTunnelProbe({ status: 'checking', latencyMs: 0, error: res.error || '正在等待域名生效...' })
+        tunnelProbeTimerRef.current = setTimeout(() => {
+          void runTunnelProbeLoop(attempt + 1)
+        }, 2000)
+      } else {
+        setTunnelProbe({ status: 'failed', latencyMs: 0, error: res.error || '隧道暂时无法连通，建议点「换一个新隧道」重试' })
+      }
+    } catch {
+      if (attempt < 15) {
+        tunnelProbeTimerRef.current = setTimeout(() => {
+          void runTunnelProbeLoop(attempt + 1)
+        }, 2000)
+      } else {
+        setTunnelProbe({ status: 'failed', latencyMs: 0, error: '探测失败，请检查网络或重建隧道' })
+      }
+    }
+  }, [stopTunnelProbeLoop])
+
+  useEffect(() => {
+    if (tunnelProbe.status !== 'checking') return
+    const iv = setInterval(() => {
+      setProbeDots((d) => (d >= 3 ? 1 : d + 1))
+    }, 500)
+    return () => clearInterval(iv)
+  }, [tunnelProbe.status])
+
+  const handleManualRetestTunnel = async () => {
+    if (tunnelRetesting) return
+    setTunnelRetesting(true)
+    const minSpin = new Promise((resolve) => setTimeout(resolve, 650))
+    try {
+      await Promise.all([runTunnelProbeLoop(0), minSpin])
+    } finally {
+      setTunnelRetesting(false)
+    }
+  }
+
+  useEffect(() => {
+    if (tab === 'settings' && settingsSub === 'connect' && sysInfo?.tunnel_enabled) {
+      void runTunnelProbeLoop(0)
+    } else if (!sysInfo?.tunnel_enabled) {
+      stopTunnelProbeLoop()
+      setTunnelProbe({ status: 'idle', latencyMs: 0, error: '' })
+    }
+    return () => stopTunnelProbeLoop()
+  }, [tab, settingsSub, sysInfo?.tunnel_enabled, sysInfo?.toolbox_tunnel_url, runTunnelProbeLoop, stopTunnelProbeLoop])
+
   const handleToggleTunnel = async () => {
     setTunnelBusy(true)
+    stopTunnelProbeLoop()
     try {
       if (sysInfo?.tunnel_enabled) {
+        if (window.location.hostname.endsWith('.trycloudflare.com')) {
+          if (!window.confirm('你当前正在通过穿透隧道访问，关闭隧道后当前页面会立刻断开，确定关闭吗？')) return
+        }
         await api.disableTunnel()
+        setTunnelProbe({ status: 'idle', latencyMs: 0, error: '' })
         showToast('已关闭手机穿透隧道')
       } else {
-        showToast('正在建立 Cloudflare HTTPS 穿透隧道，请稍候 3~5 秒...')
+        showToast('正在申请 Cloudflare HTTPS 隧道...')
         await api.enableTunnel()
-        showToast('手机 HTTPS 穿透隧道已开启！现在用手机扫码即可秒开')
+        setTunnelProbe({ status: 'checking', latencyMs: 0, error: '正在验证公网连通性...' })
+        showToast('隧道已创建，正在自动测通，请稍候几秒...')
       }
+      await loadAll()
+    } catch (e) {
+      showToast(e.message)
+    } finally {
+      setTunnelBusy(false)
+    }
+  }
+
+  const handleRestartTunnel = async () => {
+    setTunnelBusy(true)
+    stopTunnelProbeLoop()
+    try {
+      if (window.location.hostname.endsWith('.trycloudflare.com')) {
+        if (!window.confirm('重建隧道会生成全新地址，当前页面会断开，确定继续吗？')) return
+      }
+      showToast('正在关闭旧隧道并申请全新 HTTPS 地址...')
+      await api.restartTunnel()
+      setTunnelProbe({ status: 'checking', latencyMs: 0, error: '正在验证新隧道连通性...' })
       await loadAll()
     } catch (e) {
       showToast(e.message)
@@ -1303,27 +1407,15 @@ export default function App() {
 
                   {sysInfo && sysInfo.is_hyperv_nat && !sysInfo.tunnel_enabled && (
                     <div
-                      className="rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border"
+                      className="rounded-2xl p-3.5 border text-xs leading-relaxed"
                       style={{ backgroundColor: 'var(--warn-soft)', borderColor: 'var(--warn)' }}
                     >
-                      <div className="text-xs leading-relaxed">
-                        <div className="font-bold text-sm" style={{ color: 'var(--warn)' }}>
-                          检测到当前运行在 Hyper-V 虚拟内网（{sysInfo.preferred_ip}）
-                        </div>
-                        <div className="mt-1" style={{ color: 'var(--ink)' }}>
-                          建议开启 <strong>HTTPS 穿透隧道</strong> 或在下方填入已转发 9000 端口的宿主机 IP。
-                        </div>
+                      <div className="font-bold" style={{ color: 'var(--warn)' }}>
+                        检测到当前运行在 Hyper-V 虚拟内网（{sysInfo.preferred_ip}）
                       </div>
-                      {sysInfo.tunnel_available && (
-                        <button
-                          onClick={handleToggleTunnel}
-                          disabled={tunnelBusy}
-                          className="px-4 py-2.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer"
-                          style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
-                        >
-                          {tunnelBusy ? '正在建立隧道...' : '一键开启 HTTPS 穿透隧道'}
-                        </button>
-                      )}
+                      <div className="mt-0.5" style={{ color: 'var(--ink)' }}>
+                        如需手机浏览器开摄像头实时扫码，请点击下方 <strong>「开启 HTTPS 穿透隧道」</strong>；平时在家只浏览管理数据可直接用下方局域网/宿主机 IP。
+                      </div>
                     </div>
                   )}
 
@@ -1342,18 +1434,58 @@ export default function App() {
                             <Wifi size={13} /> {sysInfo.tunnel_enabled ? 'HTTPS 穿透隧道入口' : '局域网统一入口'}
                           </div>
                           {sysInfo.tunnel_available && (
-                            <button
-                              onClick={handleToggleTunnel}
-                              disabled={tunnelBusy}
-                              className="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer"
-                              style={{
-                                backgroundColor: sysInfo.tunnel_enabled ? 'var(--success-soft)' : 'var(--accent)',
-                                color: sysInfo.tunnel_enabled ? 'var(--success)' : '#fff',
-                              }}
-                            >
-                              {tunnelBusy ? '处理中...' : sysInfo.tunnel_enabled ? '● 穿透隧道已开启（点击关闭）' : '开启 HTTPS 穿透隧道'}
-                            </button>
+                            <>
+                              <button
+                                onClick={handleToggleTunnel}
+                                disabled={tunnelBusy}
+                                className="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer"
+                                style={{
+                                  backgroundColor: sysInfo.tunnel_enabled ? 'var(--success-soft)' : 'var(--accent)',
+                                  color: sysInfo.tunnel_enabled ? 'var(--success)' : '#fff',
+                                }}
+                              >
+                                {tunnelBusy ? '处理中...' : sysInfo.tunnel_enabled ? '● 关闭穿透隧道' : '开启 HTTPS 穿透隧道'}
+                              </button>
+                              {sysInfo.tunnel_enabled && (
+                                <button
+                                  onClick={handleRestartTunnel}
+                                  disabled={tunnelBusy}
+                                  className="px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer"
+                                  style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}
+                                >
+                                  <RefreshCw size={11} className="inline mr-1" />换一个新隧道
+                                </button>
+                              )}
+                            </>
                           )}
+                        </div>
+                        {/* 3-Step Clear Flow Indicator */}
+                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                          <span style={{ color: sysInfo.tunnel_enabled ? 'var(--success)' : 'var(--ink)' }}>
+                            {sysInfo.tunnel_enabled ? '✓' : '①'} 开启穿透
+                          </span>
+                          <span>→</span>
+                          <span style={{
+                            color: tunnelProbe.status === 'ready'
+                              ? 'var(--success)'
+                              : tunnelProbe.status === 'failed'
+                              ? 'var(--danger)'
+                              : tunnelProbe.status === 'checking'
+                              ? 'var(--accent)'
+                              : 'var(--ink-muted)',
+                          }}>
+                            {tunnelProbe.status === 'ready'
+                              ? `✓ 已测通 (${tunnelProbe.latencyMs}ms)`
+                              : tunnelProbe.status === 'checking'
+                              ? '⏳ 自动测通中...'
+                              : tunnelProbe.status === 'failed'
+                              ? '⚠ 暂未连通'
+                              : '② 自动测通'}
+                          </span>
+                          <span>→</span>
+                          <span style={{ color: tunnelProbe.status === 'ready' ? 'var(--ink)' : 'var(--ink-muted)' }}>
+                            ③ 打开 HTTPS 应用广场
+                          </span>
                         </div>
                         <div className="ui-subtle rounded-xl px-3.5 py-2.5 flex items-center gap-2 font-mono text-xs break-all">
                           <span className="flex-1 select-all">{sysInfo.toolbox_mobile_url || sysInfo.toolbox_lan_url}</span>
@@ -1366,16 +1498,79 @@ export default function App() {
                           </button>
                         </div>
                         {sysInfo.tunnel_enabled && sysInfo.toolbox_tunnel_url && !localClient && window.location.protocol !== 'https:' && (
-                          <a
-                            href={sysInfo.toolbox_tunnel_url}
-                            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm"
-                            style={{ backgroundColor: 'var(--success)', color: '#fff' }}
-                          >
-                            <ExternalLink size={14} /> 立即切换到 HTTPS 地址（支持实时摄像头扫码）
-                          </a>
+                          <div className="space-y-1.5">
+                            {tunnelProbe.status === 'ready' ? (
+                              <a
+                                href={sysInfo.toolbox_tunnel_url}
+                                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm"
+                                style={{ backgroundColor: 'var(--success)', color: '#fff' }}
+                              >
+                                <ExternalLink size={14} /> 立即用 HTTPS 打开应用广场（支持实时摄像头扫码）
+                              </a>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 opacity-65"
+                                  style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}
+                                >
+                                  {tunnelProbe.status === 'failed' ? '⚠ 隧道暂未连通' : '⏳ 正在等待公网域名生效，测通后可点击...'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleManualRetestTunnel()}
+                                  disabled={tunnelRetesting}
+                                  className="px-3 py-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-1 cursor-pointer active:scale-95 transition shrink-0 disabled:opacity-70"
+                                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+                                >
+                                  <RefreshCw size={12} className={tunnelRetesting ? 'animate-spin' : ''} />
+                                  {tunnelRetesting ? '检测中' : '重测'}
+                                </button>
+                              </div>
+                            )}
+                            <div
+                              className="text-[11px] min-h-[18px] leading-[18px] text-left pl-1"
+                              style={{
+                                color:
+                                  tunnelProbe.status === 'ready'
+                                    ? 'var(--success)'
+                                    : tunnelProbe.status === 'failed'
+                                    ? 'var(--danger)'
+                                    : 'var(--ink-muted)',
+                              }}
+                            >
+                              {tunnelProbe.status === 'ready'
+                                ? `已测通（${tunnelProbe.latencyMs}ms），点击上方按钮即可用 HTTPS 回到应用广场`
+                                : tunnelProbe.status === 'failed'
+                                ? (tunnelProbe.error || '隧道暂时无法连通，建议点「换一个新隧道」重试')
+                                : `${String(tunnelProbe.error || '正在验证公网连通性').replace(/\.+$/, '')}${'.'.repeat(probeDots)}`}
+                            </div>
+                          </div>
                         )}
+                        <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
+                          <span style={{ color: 'var(--ink-secondary)' }}>
+                            启动工具箱时自动开启穿透（推荐关闭，需要时再手动开启）
+                          </span>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const next = !settings.auto_tunnel
+                              await api.updateSettings({ auto_tunnel: next })
+                              setSettings((s) => ({ ...s, auto_tunnel: next }))
+                              showToast(next ? '已开启：下次启动工具箱将自动建立穿透' : '已关闭自动穿透：以后按需手动开启')
+                            }}
+                            className="px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer shrink-0"
+                            style={{
+                              backgroundColor: settings.auto_tunnel ? 'var(--accent-soft)' : 'var(--surface-subtle)',
+                              color: settings.auto_tunnel ? 'var(--accent)' : 'var(--ink-muted)',
+                            }}
+                          >
+                            {settings.auto_tunnel ? '自动开启' : '按需手动'}
+                          </button>
+                        </div>
                         <div className="flex flex-wrap items-center gap-2 text-xs pt-1 justify-center md:justify-start">
-                          <span style={{ color: 'var(--ink-secondary)' }}>自定义局域网/宿主机 IP：</span>
+                          <span style={{ color: 'var(--ink-secondary)' }}>自定义局域网/宿主机 IP（仅用于 HTTP 二维码，不支持视频扫码）：</span>
                           <input
                             className="ui-input py-1 px-2 text-xs font-mono w-36"
                             placeholder="如 192.168.1.10"
@@ -1409,10 +1604,11 @@ export default function App() {
                           />
                           <button
                             onClick={async () => {
-                              await api.updateSettings({ tunnel_pin: pinInput.trim() })
-                              setPinInput('')
+                              const nextPin = pinInput.trim()
+                              await api.updateSettings({ tunnel_pin: nextPin })
+                              setPinInput(nextPin)
                               loadAll()
-                              showToast(pinInput.trim() ? '已开启公网 HTTPS 隧道 PIN 码保护' : '已关闭公网隧道 PIN 码')
+                              showToast(nextPin ? '已保存公网 HTTPS 隧道 PIN 码（重启也会保留）' : '已关闭公网隧道 PIN 码')
                             }}
                             className="px-2.5 py-1 rounded-lg font-medium cursor-pointer"
                             style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
@@ -1423,6 +1619,7 @@ export default function App() {
                             <button
                               onClick={async () => {
                                 await api.updateSettings({ tunnel_pin: '' })
+                                setPinInput('')
                                 loadAll()
                                 showToast('已清除公网隧道 PIN 码')
                               }}
