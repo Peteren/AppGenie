@@ -2119,7 +2119,7 @@ html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touc
       <div class="qq-win-bar">
         <div class="qq-win-left">
           <span class="status-dot"></span>
-          <span class="profile-name" id="stageNickname">︶ㄣ糖果♀公主</span>
+          <span class="profile-name" id="stageNickname">往事随风</span>
         </div>
         <div class="qq-win-right">
           <div class="gender-switch" id="genderSwitch" role="group" aria-label="角色性别">
@@ -2319,7 +2319,7 @@ html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touc
         <div class="form-grid-2">
           <div class="form-row">
             <label for="profRegion">所在地区</label>
-            <input class="form-input" id="profRegion" maxlength="24" placeholder="例如：广东 深圳" />
+            <input class="form-input" id="profRegion" maxlength="24" placeholder="例如：北京" />
           </div>
           <div class="form-row">
             <label for="profGender">角色性别</label>
@@ -2663,7 +2663,7 @@ html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touc
       let defaultsByGender = {};
       let state = {
         profile: {
-          nickname: '︶ㄣ糖果♀公主',
+          nickname: '往事随风',
           qq_number: '20060520',
           level: 36,
           red_vip_level: 7,
@@ -2950,7 +2950,7 @@ html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touc
         document.getElementById('profStatus').value = p.status || 'online';
         document.getElementById('profAge').value = p.age || 18;
         document.getElementById('profConstellation').value = p.constellation || '天蝎座';
-        document.getElementById('profRegion').value = p.region || '广东 深圳';
+        document.getElementById('profRegion').value = p.region || '北京';
         document.getElementById('profSig').value = p.signature || '';
         renderIconPicker();
         renderQQCard();
@@ -2980,7 +2980,7 @@ html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touc
         const safeNick = (p.nickname || 'QQ秀玩家').replace(/</g, '&lt;');
         const safeQQ = (p.qq_number || '20060520').replace(/</g, '&lt;');
         const safeSig = (p.signature || '这家伙很懒，什么都没留下~').replace(/</g, '&lt;');
-        const safeRegion = (p.region || '广东 深圳').replace(/</g, '&lt;');
+        const safeRegion = (p.region || '北京').replace(/</g, '&lt;');
         const safeConst = (p.constellation || '天蝎座').replace(/</g, '&lt;');
 
         card.className = `qqcard theme-${theme}`;
@@ -3512,7 +3512,7 @@ html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touc
 
         ctx.fillStyle = muted;
         ctx.font = 'bold 15px "Microsoft YaHei", sans-serif';
-        ctx.fillText(`QQ: ${p.qq_number || '20060520'}   ·   ${g === 'male' ? '♂ 男' : '♀ 女'}   ${p.age || 18}岁   ${p.constellation || '天蝎座'}   ${p.region || '广东 深圳'}`, rx, 126);
+        ctx.fillText(`QQ: ${p.qq_number || '20060520'}   ·   ${g === 'male' ? '♂ 男' : '♀ 女'}   ${p.age || 18}岁   ${p.constellation || '天蝎座'}   ${p.region || '北京'}`, rx, 126);
 
         // Level symbols
         const lvSymbols = levelToSymbols(lv);
@@ -3900,7 +3900,7 @@ html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touc
         state.profile.status = document.getElementById('profStatus').value || 'online';
         state.profile.age = Math.max(1, Math.min(99, parseInt(document.getElementById('profAge').value, 10) || 18));
         state.profile.constellation = document.getElementById('profConstellation').value || '天蝎座';
-        state.profile.region = document.getElementById('profRegion').value.trim() || '广东 深圳';
+        state.profile.region = document.getElementById('profRegion').value.trim() || '北京';
         state.profile.signature = document.getElementById('profSig').value.trim();
         renderQQCard();
         renderStageMeta();
@@ -4002,7 +4002,7 @@ html, body { overflow-x: hidden !important; -webkit-text-size-adjust: 100%; touc
           gender: document.getElementById('profGender').value === 'male' ? 'male' : 'female',
           style: 'pixel',
           card_theme: state.profile.card_theme || 'qq2004',
-          region: document.getElementById('profRegion').value.trim() || '广东 深圳',
+          region: document.getElementById('profRegion').value.trim() || '北京',
           age: Math.max(1, Math.min(99, parseInt(document.getElementById('profAge').value, 10) || 18)),
           constellation: document.getElementById('profConstellation').value || '天蝎座',
           likes: Number(state.profile.likes) || 520,

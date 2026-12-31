@@ -339,7 +339,7 @@ def build_default_store() -> Dict[str, Any]:
     favs = [v for k, v in default_outfit.items() if v and k != "customBg"]
     return {
         "profile": {
-            "nickname": "︶ㄣ糖果♀公主",
+            "nickname": "往事随风",
             "qq_number": "20060520",
             "level": 36,
             "red_vip_level": 7,
@@ -348,7 +348,7 @@ def build_default_store() -> Dict[str, Any]:
             "gender": "female",
             "style": "pixel",
             "card_theme": "qq2004",
-            "region": "广东 深圳",
+            "region": "北京",
             "age": 18,
             "constellation": "天蝎座",
             "likes": 520,
@@ -437,7 +437,7 @@ class ProfilePayload(BaseModel):
     gender: str = Field(default="female", max_length=16)
     style: str = Field(default="pixel", max_length=16)
     card_theme: str = Field(default="qq2004", max_length=16)
-    region: str = Field(default="广东 深圳", max_length=24)
+    region: str = Field(default="北京", max_length=24)
     age: int = Field(default=18, ge=1, le=99)
     constellation: str = Field(default="天蝎座", max_length=12)
     likes: int = Field(default=520, ge=0, le=999999)
