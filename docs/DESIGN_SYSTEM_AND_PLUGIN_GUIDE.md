@@ -1,6 +1,6 @@
-# MyAppMG 统一设计语言与插件接入规范（v1.1）
+# MyAppMG 统一设计语言与插件接入规范（v1.1 · 已归档）
 
-> 本文档为总览索引。更细致的开发接口与手机端规范请参阅同目录配套文档：
+> ⚠️ **本文档为早期 v1.1 历史合集（已归档，不再同步更新）**。请以以下两份最新文档为准：
 > - **工具箱 API、必备文件结构与可用性校验规范**：[PLUGIN_DEV_AND_API_GUIDE.md](./PLUGIN_DEV_AND_API_GUIDE.md)
 > - **手机网页端 UI 设计与开发规范**：[MOBILE_UI_SPEC.md](./MOBILE_UI_SPEC.md)
 

@@ -140,23 +140,31 @@ MyNewTool/
 
 ---
 
-## 六、MyAppMG 平台核心 API 速查（前缀 `/tb-api`）
+## 六、AppGenie 平台核心 API 速查（前缀 `/tb-api`）
 
 | 分类 | Method | Path | 说明 |
 | :--- | :--- | :--- | :--- |
 | 系统 | `GET` | `/tb-api/health` | 平台健康探测 |
-| 系统 | `GET` | `/tb-api/system/info` | 局域网 IP、Hyper-V NAT 状态、HTTPS 隧道状态 |
+| 系统 | `GET` | `/tb-api/system/info` | 局域网 IP、Hyper-V NAT 状态、Tailscale HTTPS 与 Cloudflare 隧道状态 |
 | 系统 | `GET / POST` | `/tb-api/system/autostart` | 查询/开关 Windows 开机静默自启动（`--minimized`） |
-| 备份 | `GET / POST` | `/tb-api/system/backup-zip` / `restore-zip` | 整机配置/壁纸/许愿 App ZIP 备份与防误覆盖恢复 |
+| 备份 | `GET / POST` | `/tb-api/system/backup-zip` / `restore-zip` | 整机配置/壁纸/许愿 App ZIP 备份与防误覆盖恢复（已加固路径穿越防护） |
+| 设置 | `GET / PATCH` | `/tb-api/settings` | 读写平台设置（含 `mobile_icon_size`、`personal_habits`、`auto_apply_habits`） |
+| 设置 | `POST` | `/tb-api/settings/habits/analyze` | 基于过往许愿与迭代指令提炼个人使用习惯（AI 提炼 + 本地规则兜底） |
 | 安全 | `POST` | `/tb-api/auth/pin` | 校验公网 HTTPS 隧道访问 PIN 码并签发 30 天 HttpOnly Cookie |
-| 插件 | `GET` | `/tb-api/plugins` | 获取全部插件、运行态、URL 与数据体积 |
+| 插件 | `GET` | `/tb-api/plugins` | 获取全部插件、运行态、URL、`icon_ver` 图标版本戳与数据体积 |
+| 插件 | `GET` | `/tb-api/plugins/{id}/icon` | 返回插件图标（`ETag` + `Cache-Control: no-cache, must-revalidate`） |
 | 插件 | `POST` | `/tb-api/plugins/discover` / `validate` | 扫描目录并执行 8 项可用性校验 |
-| 插件 | `POST` | `/tb-api/plugins/install` / `install-zip` | 本地目录注册或上传 `.zip` 压缩包一键解压安装 |
+| 插件 | `POST` | `/tb-api/plugins/install` / `install-zip` | 本地目录注册或上传 `.zip` 压缩包一键解压安装（含 `app_id` 清洗与路径校验） |
 | 插件 | `POST` | `/tb-api/plugins/{id}/start\|stop\|restart\|open-window` | 子服务托管启停与电脑端独立窗口打开 |
+| 插件 | `POST` | `/tb-api/plugins/{id}/ensure-wish` | 为许愿池来源应用自动查找/补建许愿记录关联 |
 | 插件 | `POST` | `/tb-api/plugins/start-all\|stop-all` | 并行批量启动/停止所有已启用工具 |
 | 小组件 | `ANY` | `/tb-api/plugin-api/{id}/{subpath}` | 跨应用透明代理（供桌面小组件读写任意工具 API 与音频流） |
-| 许愿池 | `GET / POST` | `/tb-api/wishes` | 查询许愿列表 / 提交新愿望（支持附带参考图 `image_data_url`） |
-| 许愿池 | `POST` | `/tb-api/wishes/{id}/iterate\|autofix\|customize` | 带图增量迭代、AI 带日志修 Bug、秒改名换色 |
-| 许愿池 | `GET / POST` | `/tb-api/wishes/{id}/versions\|rollback` | 查询多版本快照时间线并在任意历史版本间双向切换 |
+| 许愿池 | `GET / POST` | `/tb-api/wishes` | 查询按更新时间倒序的许愿列表 / 提交新愿望（支持多图 `image_data_urls`、思考深度、模型、可选小组件与 `@引用`） |
+| 许愿池 | `GET` | `/tb-api/wishes/usage` / `models` | 查询本机 `agy` 周额度与 5 小时额度 / 可用 AI 模型与智能图标样式列表 |
+| 许愿池 | `GET` | `/tb-api/wishes/{id}/logs` / `logs/download` | 获取完整无截断构建日志 / 下载 `.log` 文件 |
+| 许愿池 | `POST` | `/tb-api/wishes/{id}/iterate\|autofix\|customize` | 多图增量迭代、AI 带日志修 Bug、改名换图标（`update_icon` 默认 `false` 保留原图，重绘自动备份 `.png.bak`） |
+| 许愿池 | `POST / DELETE` | `/tb-api/wishes/{id}/widget` | 单独生成/重做或移除该应用的桌面小组件 |
+| 许愿池 | `POST` | `/tb-api/wishes/{id}/recover\|retry\|cancel` | 意外中断后恢复可用、在原应用重试上次任务、或中止进程树 |
+| 许愿池 | `GET / POST` | `/tb-api/wishes/{id}/versions\|rollback` | 查询多版本快照与 AI 更新日志时间线，并在任意历史版本间双向切换（同步刷新注册表元数据） |
 | 许愿池 | `GET / POST` | `/tb-api/wishes/{id}/export-zip\|export-data\|reset-data` | 导出工具分享包、导出/重置单工具 `data/` 数据 |
 | 代理 | `GET` | `/go/{plugin_id}` / `/tb-home` | 切换当前活动反代子工具 / 一键返回工具箱主页 |

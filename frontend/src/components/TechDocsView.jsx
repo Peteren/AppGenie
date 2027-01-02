@@ -3,12 +3,12 @@ import { Cpu, Layers, FolderTree, Code2, Smartphone, ShieldCheck, LayoutGrid, Mo
 
 const TOOL_SPECS = [
   {
-    name: '我的工具箱 (MyAppMG)',
+    name: 'AppGenie (App 许愿池)',
     port: '9000',
     backend: 'Python 3.12 · FastAPI + Uvicorn + httpx + psutil + qrcode + pywebview/pystray',
     frontend: 'React 19 + Vite (tb-assets) + Tailwind CSS v4',
-    storage: 'data/{plugins,settings,wishes}.json + wish_apps/',
-    role: '主控平台：单端口反代、公网 PIN 保护、8 项校验/ZIP 安装、小组件代理、App 许愿池引擎与整机备份恢复',
+    storage: 'data/{plugins,settings,wishes}.json（原子写入） + wish_apps/ + wish_logs/',
+    role: '主控平台：单端口反代、Tailscale/Cloudflare HTTPS、公网 PIN 保护、8 项校验/ZIP 安装、小组件代理、许愿池引擎与个人习惯注入',
   },
   {
     name: '私家书藏 (BookMG)',
@@ -46,18 +46,26 @@ const TOOL_SPECS = [
 
 const API_LIST = [
   ['GET', '/tb-api/health', '工具箱健康探测'],
-  ['GET', '/tb-api/system/info', '获取局域网 IP、Hyper-V NAT 状态与 HTTPS 隧道地址'],
+  ['GET', '/tb-api/system/info', '获取局域网 IP、Hyper-V NAT、Tailscale HTTPS 与隧道状态'],
   ['GET / POST', '/tb-api/system/autostart', '查询或开关 Windows 开机静默自启动'],
-  ['GET / POST', '/tb-api/system/backup-zip | restore-zip', '整机配置/壁纸/许愿 App ZIP 备份与防误覆盖恢复'],
+  ['GET / POST', '/tb-api/system/backup-zip | restore-zip', '整机配置/壁纸/许愿 App ZIP 备份与防穿越恢复'],
+  ['GET / PATCH', '/tb-api/settings', '读写设置（含 mobile_icon_size、personal_habits、auto_apply_habits）'],
+  ['POST', '/tb-api/settings/habits/analyze', '一键提炼个人使用习惯（AI + 本地规则兜底）'],
   ['POST', '/tb-api/auth/pin', '校验公网 HTTPS 隧道访问 PIN 码（签发 30 天 HttpOnly Cookie）'],
-  ['GET', '/tb-api/plugins', '获取全部已安装工具、实时运行态、URL 与数据体积'],
-  ['POST', '/tb-api/plugins/validate | install | install-zip', '8 项可用性校验、目录注册与 ZIP 一键解压安装'],
+  ['GET', '/tb-api/plugins', '获取全部工具、运行态、URL、icon_ver 版本戳与数据体积'],
+  ['GET', '/tb-api/plugins/{id}/icon', '插件图标（ETag + Cache-Control: no-cache, must-revalidate）'],
+  ['POST', '/tb-api/plugins/validate | install | install-zip', '8 项校验、目录注册与安全 ZIP 解压安装'],
   ['POST', '/tb-api/plugins/{id}/start|stop|restart|open-window', '子工具进程托管与电脑端独立 App 窗口启动'],
+  ['POST', '/tb-api/plugins/{id}/ensure-wish', '许愿池应用删记录后自动补建关联'],
   ['ANY', '/tb-api/plugin-api/{id}/{subpath}', '跨应用透明代理（供桌面小组件直接交互与音频流播放）'],
-  ['POST', '/tb-api/wishes', '提交新愿望（支持附带参考图 image_data_url 与思考档位）'],
-  ['GET / POST', '/tb-api/wishes/{id}/versions | rollback', '查看多版本快照时间线并在任意历史版本间双向切换'],
+  ['GET / POST', '/tb-api/wishes', '许愿列表（按更新时间倒序）/ 提交新愿望（多图、档位、模型、可选小组件）'],
+  ['GET', '/tb-api/wishes/usage | models', '本机 agy 周/5h 额度监控与可用模型/图标样式列表'],
+  ['GET', '/tb-api/wishes/{id}/logs | logs/download', '获取完整无截断日志或下载 .log 文件'],
+  ['POST / DELETE', '/tb-api/wishes/{id}/widget', '单独生成/重做或移除桌面小组件'],
+  ['POST', '/tb-api/wishes/{id}/recover | retry | cancel', '中断恢复可用、原应用重试上次任务或中止进程树'],
+  ['GET / POST', '/tb-api/wishes/{id}/versions | rollback', '多版本快照与 AI 更新日志双向切换（同步刷新元数据）'],
   ['GET / POST', '/tb-api/wishes/{id}/export-data | reset-data', '单工具本地 data/ 数据备份导出与一键重置'],
-  ['POST', '/tb-api/wishes/{id}/iterate|autofix|customize', '带图增量迭代、AI 带日志自愈修复与秒改名换色'],
+  ['POST', '/tb-api/wishes/{id}/iterate|autofix|customize', '多图迭代、AI 带日志修复、改名换图标（update_icon 默认 false）'],
   ['GET', '/go/{plugin_id} | /tb-home', '写入反代 Cookie 进入子工具 / 清除状态返回工具箱主页'],
 ]
 
@@ -70,7 +78,7 @@ export default function TechDocsView({ hideHeader = false }) {
             <Cpu size={22} style={{ color: 'var(--accent)' }} /> 技术说明与开发规范
           </h1>
           <p className="text-xs md:text-sm m-0 mt-1" style={{ color: 'var(--ink-secondary)' }}>
-            完整解析 MyAppMG 单端口反代架构、追加新工具的双端接入规则、小组件协议与全量 API
+            完整解析 AppGenie 单端口反代架构、追加新工具的双端接入规则、小组件协议与全量 API
           </p>
         </div>
       )}
@@ -97,7 +105,7 @@ export default function TechDocsView({ hideHeader = false }) {
           <div className="ui-subtle rounded-xl p-3.5">
             <div className="font-semibold mb-1">③ App 许愿池全自动流水线</div>
             <div style={{ color: 'var(--ink-secondary)' }}>
-              后台队列锁串行调用本机 <code className="font-mono">agy.exe --print</code>，先预建合法 <code className="font-mono">toolbox.json</code> 与图标，生成后执行静态导入校验（失败自动触发 AI 自愈一次）与 8 项校验，迭代前在 <code className="font-mono">.snapshots/</code> 自动存档。
+              后台队列锁串行调用本机 <code className="font-mono">agy.exe --print</code>（自带档位后缀模型自动跳过 <code className="font-mono">--effort</code> 防冲突），预建 <code className="font-mono">toolbox.json</code> 与智能图标（<code className="font-mono">wish_icons.py</code>），支持个人习惯注入、完整日志落盘、原子写入与中断恢复。
             </div>
           </div>
         </div>
