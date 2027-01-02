@@ -117,16 +117,21 @@ class PluginRegistry:
             self._plugins = _default_plugins()
             self.save_plugins()
 
+    def _atomic_write(self, target: Path, text: str) -> None:
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, target)
+
     def save_plugins(self) -> None:
-        PLUGINS_FILE.write_text(
+        self._atomic_write(
+            PLUGINS_FILE,
             json.dumps([p.model_dump() for p in self._plugins], ensure_ascii=False, indent=2),
-            encoding="utf-8",
         )
 
     def save_settings(self) -> None:
-        SETTINGS_FILE.write_text(
+        self._atomic_write(
+            SETTINGS_FILE,
             json.dumps(self._settings.model_dump(), ensure_ascii=False, indent=2),
-            encoding="utf-8",
         )
 
     def list_plugins(self) -> List[PluginConfig]:

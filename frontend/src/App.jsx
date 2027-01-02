@@ -32,6 +32,14 @@ import {
   ChevronRight,
   ChevronLeft,
   Palette,
+  Pencil,
+  History,
+  Download,
+  Database,
+  RotateCcw,
+  CheckCircle2,
+  UserCog,
+  Loader2,
 } from 'lucide-react'
 import { api } from './api'
 import ToolIcon from './components/ToolIcon'
@@ -91,6 +99,10 @@ export default function App() {
     mobile_layout: [],
     desktop_widgets: [],
     desktop_page_count: 2,
+    mobile_icon_size: 54,
+    personal_habits: '',
+    personal_habits_updated_at: '',
+    auto_apply_habits: true,
   })
   const [plugins, setPlugins] = useState([])
   const [busyIds, setBusyIds] = useState({})
@@ -114,7 +126,41 @@ export default function App() {
   const musicIframeRef = useRef(null)
   const [wishes, setWishes] = useState([])
   const [agyAvailable, setAgyAvailable] = useState(false)
-  const [wishBanner, setWishBanner] = useState(null) // { title, app_id } when a running wish finishes!
+  const [wishSubTab, setWishSubTab] = useState('wish')
+  const [wishExternalAction, setWishExternalAction] = useState(null)
+  const [habitsDraft, setHabitsDraft] = useState('')
+  const [habitsMeta, setHabitsMeta] = useState('')
+  const [habitsBusy, setHabitsBusy] = useState(false)
+  const [habitsSaving, setHabitsSaving] = useState(false)
+  const [forceRefreshing, setForceRefreshing] = useState(false)
+  const [iconBustNonce, setIconBustNonce] = useState('')
+  const iconSizeTimerRef = useRef(null)
+  const [updatedAppIds, setUpdatedAppIds] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('appgenie_updated_apps') || '[]')
+      return Array.isArray(raw) ? raw : []
+    } catch {
+      return []
+    }
+  })
+  const markAppUpdated = useCallback((appId) => {
+    if (!appId) return
+    setUpdatedAppIds((prev) => {
+      if (prev.includes(appId)) return prev
+      const next = [...prev, appId]
+      try { localStorage.setItem('appgenie_updated_apps', JSON.stringify(next)) } catch {}
+      return next
+    })
+  }, [])
+  const clearAppUpdated = useCallback((appId) => {
+    if (!appId) return
+    setUpdatedAppIds((prev) => {
+      if (!prev.includes(appId)) return prev
+      const next = prev.filter((id) => id !== appId)
+      try { localStorage.setItem('appgenie_updated_apps', JSON.stringify(next)) } catch {}
+      return next
+    })
+  }, [])
   const [autostart, setAutostart] = useState({ supported: false, enabled: false })
   const [appSearch, setAppSearch] = useState('')
   const [restoreBusy, setRestoreBusy] = useState(false)
@@ -146,6 +192,33 @@ export default function App() {
     setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 2800)
   }, [])
 
+  const handleForceRefresh = useCallback(async () => {
+    if (forceRefreshing) return
+    setForceRefreshing(true)
+    const bust = api.bumpIconBust()
+    setIconBustNonce(bust)
+    showToast('正在清除缓存并强制刷新...')
+    try {
+      if ('caches' in window && typeof window.caches?.keys === 'function') {
+        const keys = await window.caches.keys()
+        await Promise.all(keys.map((k) => window.caches.delete(k).catch(() => {})))
+      }
+      if ('serviceWorker' in navigator && typeof navigator.serviceWorker?.getRegistrations === 'function') {
+        const regs = await navigator.serviceWorker.getRegistrations()
+        await Promise.all(regs.map((r) => r.unregister().catch(() => {})))
+      }
+    } catch {}
+    setTimeout(() => {
+      try {
+        const u = new URL(window.location.href)
+        u.searchParams.set('_r', bust)
+        window.location.replace(u.toString())
+      } catch {
+        window.location.reload()
+      }
+    }, 180)
+  }, [forceRefreshing, showToast])
+
   const applyTheme = useCallback((theme) => {
     const html = document.documentElement
     const isDark =
@@ -168,6 +241,8 @@ export default function App() {
       setSettings(cfg)
       setCustomIpInput(cfg.preferred_ip || '')
       setPinInput(cfg.tunnel_pin || '')
+      setHabitsDraft(cfg.personal_habits || '')
+      setHabitsMeta(cfg.personal_habits_updated_at || '')
       applyTheme(cfg.theme)
       setPlugins(plug.plugins || [])
       setAutostart(autoSt)
@@ -185,15 +260,15 @@ export default function App() {
       for (const w of list) {
         const prev = knownWishStatusRef.current[w.id]
         if (prev && prev !== 'done' && w.status === 'done') {
-          setWishBanner({ title: w.title, app_id: w.app_id })
-          // Refresh plugins immediately so new icon appears in Apps Launcher
+          markAppUpdated(w.app_id)
+          // Refresh plugins immediately so new/updated icon appears with iOS-style update dot
           api.listPlugins().then((p) => setPlugins(p.plugins || [])).catch(() => {})
         }
         knownWishStatusRef.current[w.id] = w.status
       }
       setWishes(list)
     } catch {}
-  }, [])
+  }, [markAppUpdated])
 
   useEffect(() => {
     loadAll()
@@ -285,6 +360,7 @@ export default function App() {
   }
 
   const openPlugin = async (plugin) => {
+    clearAppUpdated(plugin.id)
     if (localClient) {
       setBusyIds((b) => ({ ...b, [plugin.id]: true }))
       try {
@@ -632,6 +708,34 @@ export default function App() {
     } catch {}
   }
 
+  const handleMobileIconSizeChange = useCallback((nextSize) => {
+    const clamped = Math.max(42, Math.min(72, Number(nextSize) || 54))
+    setSettings((s) => ({ ...s, mobile_icon_size: clamped }))
+    if (iconSizeTimerRef.current) clearTimeout(iconSizeTimerRef.current)
+    iconSizeTimerRef.current = setTimeout(() => {
+      api.updateSettings({ mobile_icon_size: clamped }).catch(() => {})
+    }, 250)
+  }, [])
+
+  const ensureWishForPlugin = useCallback(async (plugin) => {
+    const existing = wishes.find((w) => w.app_id === plugin.id)
+    if (existing) return existing
+    const res = await api.ensureWishForPlugin(plugin.id)
+    await loadWishes()
+    return res.wish
+  }, [wishes, loadWishes])
+
+  const handleOpenWishAction = useCallback(async (plugin, type) => {
+    try {
+      const wish = await ensureWishForPlugin(plugin)
+      setWishSubTab('iterate')
+      setWishExternalAction({ wishId: wish.id, appId: plugin.id, wish, type, nonce: Date.now() })
+      setTab('wish')
+    } catch (e) {
+      showToast(e.message)
+    }
+  }, [ensureWishForPlugin, showToast])
+
   const activeScope = isMobileViewport ? 'mobile' : 'desktop'
   const activeWallpaperVer = isMobileViewport
     ? (settings.wallpaper_mobile_ver || settings.wallpaper_ver || '')
@@ -742,6 +846,19 @@ export default function App() {
               </div>
             </button>
           )}
+          <button
+            onClick={handleForceRefresh}
+            disabled={forceRefreshing}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer disabled:opacity-60"
+            style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink)' }}
+            title="清除图标与页面缓存并重新加载"
+          >
+            <span className="inline-flex items-center gap-2">
+              <RotateCw size={14} className={forceRefreshing ? 'animate-spin' : ''} />
+              {forceRefreshing ? '正在刷新...' : '强制刷新'}
+            </span>
+            <span style={{ color: 'var(--ink-muted)' }}>清缓存</span>
+          </button>
           <button
             onClick={toggleTheme}
             className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer"
@@ -908,6 +1025,9 @@ export default function App() {
                   }}
                   activePage={mobilePage}
                   onActivePageChange={setMobilePage}
+                  updatedAppIds={updatedAppIds}
+                  iconSize={settings.mobile_icon_size || 54}
+                  onIconSizeChange={handleMobileIconSizeChange}
                 />
               )}
 
@@ -959,9 +1079,18 @@ export default function App() {
                       <div>
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <ToolIcon pluginId={p.id} name={p.icon} color={p.accent_color} size={24} offline={!running} />
+                            <ToolIcon pluginId={p.id} name={p.icon} color={p.accent_color} size={24} offline={!running} iconVer={[p.icon_ver, iconBustNonce].filter(Boolean).join('_')} />
                             <div className="min-w-0">
-                              <div className="font-bold text-base truncate">{p.name}</div>
+                              <div className="font-bold text-base truncate flex items-center gap-1.5">
+                                {updatedAppIds.includes(p.id) && (
+                                  <span
+                                    className="inline-block w-2 h-2 rounded-full shrink-0"
+                                    style={{ backgroundColor: '#007AFF', boxShadow: '0 0 0 2px rgba(0,122,255,0.22)' }}
+                                    title="最近已更新"
+                                  />
+                                )}
+                                <span className="truncate">{p.name}</span>
+                              </div>
                               <div className="text-xs flex items-center gap-1.5 mt-0.5" style={{ color: statusColor }}>
                                 <span
                                   className="inline-block w-2 h-2 rounded-full"
@@ -1116,101 +1245,275 @@ export default function App() {
               </div>
 
               <div className="space-y-3">
-                {plugins.map((p) => (
-                  <div key={p.id} className="ui-card p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <ToolIcon pluginId={p.id} name={p.icon} color={p.accent_color} size={22} offline={!p.status?.running} />
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-sm">{p.name}</span>
-                          <span className="text-[11px] font-mono px-2 py-0.5 rounded-md" style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}>
-                            {p.id} · v{p.version}
-                          </span>
+                {plugins.map((p) => {
+                  const isWishApp = p.category === 'wish'
+                  const linkedWish = isWishApp ? wishes.find((w) => w.app_id === p.id) : null
+                  const wishWorking = Boolean(linkedWish && ['generating', 'validating', 'deploying'].includes(linkedWish.status))
+                  const wishFailed = linkedWish?.status === 'failed'
+                  const hasWidget = Boolean(p.widget)
+                  return (
+                  <div key={p.id} className="ui-card p-4 md:p-5 space-y-3">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <ToolIcon pluginId={p.id} name={p.icon} color={p.accent_color} size={22} offline={!p.status?.running} iconVer={[p.icon_ver, iconBustNonce].filter(Boolean).join('_')} />
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-sm">{p.name}</span>
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-md" style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}>
+                              {p.id} · v{linkedWish?.version || p.version}
+                            </span>
+                            {isWishApp && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded-full inline-flex items-center gap-0.5" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
+                                <Sparkles size={10} /> 许愿池
+                              </span>
+                            )}
+                            {wishWorking && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded-full inline-flex items-center gap-1" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
+                                <Loader2 size={10} className="animate-spin" /> {linkedWish?.status_text || 'AI 执行中'}
+                              </span>
+                            )}
+                            {wishFailed && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}>
+                                上次任务中断/失败
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-mono truncate" style={{ color: 'var(--ink-secondary)' }}>
+                            {p.project_dir}
+                          </div>
+                          <div className="text-xs flex flex-wrap gap-3" style={{ color: 'var(--ink-muted)' }}>
+                            <span>数据占用：{p.data_size_human}</span>
+                            <span>端口：{p.server.port}</span>
+                          </div>
                         </div>
-                        <div className="text-xs font-mono truncate" style={{ color: 'var(--ink-secondary)' }}>
-                          {p.project_dir}
-                        </div>
-                        <div className="text-xs flex flex-wrap gap-3" style={{ color: 'var(--ink-muted)' }}>
-                          <span>数据占用：{p.data_size_human}</span>
-                          <span>端口：{p.server.port}</span>
-                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg cursor-pointer" style={{ backgroundColor: 'var(--surface-subtle)' }}>
+                          <span>端口</span>
+                          <input
+                            type="number"
+                            className="w-16 bg-transparent font-mono font-semibold outline-none text-right"
+                            defaultValue={p.server.port}
+                            onBlur={async (e) => {
+                              const val = Number(e.target.value)
+                              if (val && val !== p.server.port) {
+                                await api.updatePlugin(p.id, { port: val })
+                                showToast(`已更新 ${p.name} 端口为 ${val}（重启生效）`)
+                                loadAll()
+                              }
+                            }}
+                          />
+                        </label>
+
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg cursor-pointer" style={{ backgroundColor: 'var(--surface-subtle)' }}>
+                          <input
+                            type="checkbox"
+                            checked={p.auto_start}
+                            onChange={async (e) => {
+                              await api.updatePlugin(p.id, { auto_start: e.target.checked })
+                              loadAll()
+                            }}
+                          />
+                          <span>随工具箱自启</span>
+                        </label>
+
+                        <label
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg cursor-pointer"
+                          style={{ backgroundColor: 'var(--surface-subtle)' }}
+                          title="取消勾选后，该工具将从应用广场/手机桌面隐藏，且不会被「全部启动」拉起"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={p.enabled}
+                            onChange={async (e) => {
+                              await api.updatePlugin(p.id, { enabled: e.target.checked })
+                              showToast(e.target.checked ? `已在桌面显示 ${p.name}` : `已从桌面隐藏 ${p.name}（不会随全部启动拉起）`)
+                              loadAll()
+                            }}
+                          />
+                          <span>在桌面显示</span>
+                        </label>
+
+                        {localClient && (
+                          <button
+                            onClick={() => api.openFolder(p.id, 'data').catch((e) => showToast(e.message))}
+                            className="px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                            style={{ backgroundColor: 'var(--surface-subtle)' }}
+                            title="打开数据目录"
+                          >
+                            <FolderOpen size={13} /> 数据目录
+                          </button>
+                        )}
+
+                        <button
+                          onClick={async () => {
+                            if (!window.confirm(`确定从工具箱移除「${p.name}」吗？（不会删除电脑上的项目与数据文件）`)) return
+                            await api.uninstallPlugin(p.id)
+                            showToast(`已移除 ${p.name}`)
+                            loadAll()
+                          }}
+                          className="p-2 rounded-lg cursor-pointer"
+                          style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
+                          title="从工具箱卸载（保留原文件）"
+                        >
+                          <Trash2 size={14} />
+                        </button>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                      <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg cursor-pointer" style={{ backgroundColor: 'var(--surface-subtle)' }}>
-                        <span>端口</span>
-                        <input
-                          type="number"
-                          className="w-16 bg-transparent font-mono font-semibold outline-none text-right"
-                          defaultValue={p.server.port}
-                          onBlur={async (e) => {
-                            const val = Number(e.target.value)
-                            if (val && val !== p.server.port) {
-                              await api.updatePlugin(p.id, { port: val })
-                              showToast(`已更新 ${p.name} 端口为 ${val}（重启生效）`)
-                              loadAll()
+                    {/* Full WishPool action bar ONLY for WishPool-origin apps */}
+                    {isWishApp && (
+                      <div className="pt-3 border-t flex flex-wrap items-center gap-2 text-xs" style={{ borderColor: 'var(--border)' }}>
+                        {wishFailed && linkedWish && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await api.recoverWish(linkedWish.id)
+                                  showToast(`已确认并恢复「${p.name}」`)
+                                  loadWishes()
+                                } catch (e2) {
+                                  showToast(e2.message)
+                                }
+                              }}
+                              className="px-2.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1 cursor-pointer"
+                              style={{ backgroundColor: 'var(--success)', color: '#fff' }}
+                            >
+                              <CheckCircle2 size={12} /> 确认并恢复可用
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!window.confirm(`确定基于「${p.name}」重新执行上次任务吗？（不会新建另一个 App）`)) return
+                                try {
+                                  await api.retryWish(linkedWish.id)
+                                  showToast(`已重新启动「${p.name}」的上次任务`)
+                                  loadWishes()
+                                } catch (e2) {
+                                  showToast(e2.message)
+                                }
+                              }}
+                              className="px-2.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1 cursor-pointer"
+                              style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
+                            >
+                              <RotateCw size={12} /> 重试上次任务
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenWishAction(p, 'iterate')}
+                          className="px-2.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+                        >
+                          <Pencil size={12} /> 迭代修改
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenWishAction(p, 'widget')}
+                          className="px-2.5 py-1.5 rounded-xl font-medium inline-flex items-center gap-1 cursor-pointer"
+                          style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink)' }}
+                        >
+                          <LayoutGrid size={12} style={{ color: 'var(--accent)' }} />
+                          {hasWidget ? '重做小组件' : '生成小组件'}
+                        </button>
+                        {linkedWish?.has_snapshot && (
+                          <button
+                            type="button"
+                            onClick={() => void handleOpenWishAction(p, 'versions')}
+                            className="px-2.5 py-1.5 rounded-xl font-medium inline-flex items-center gap-1 cursor-pointer"
+                            style={{ backgroundColor: 'var(--warn-soft)', color: 'var(--warn)' }}
+                          >
+                            <History size={12} /> 版本历史
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenWishAction(p, 'customize')}
+                          className="px-2.5 py-1.5 rounded-xl font-medium inline-flex items-center gap-1 cursor-pointer"
+                          style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}
+                        >
+                          <Palette size={12} /> 改名/图标
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const w = await ensureWishForPlugin(p)
+                              await api.downloadFile(api.exportWishZipUrl(w.id), `${p.id}.zip`)
+                            } catch (e2) {
+                              showToast(e2.message)
                             }
                           }}
-                        />
-                      </label>
-
-                      <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg cursor-pointer" style={{ backgroundColor: 'var(--surface-subtle)' }}>
-                        <input
-                          type="checkbox"
-                          checked={p.auto_start}
-                          onChange={async (e) => {
-                            await api.updatePlugin(p.id, { auto_start: e.target.checked })
-                            loadAll()
-                          }}
-                        />
-                        <span>随工具箱自启</span>
-                      </label>
-
-                      <label
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg cursor-pointer"
-                        style={{ backgroundColor: 'var(--surface-subtle)' }}
-                        title="取消勾选后，该工具将从应用广场/手机桌面隐藏，且不会被「全部启动」拉起"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={p.enabled}
-                          onChange={async (e) => {
-                            await api.updatePlugin(p.id, { enabled: e.target.checked })
-                            showToast(e.target.checked ? `已在桌面显示 ${p.name}` : `已从桌面隐藏 ${p.name}（不会随全部启动拉起）`)
-                            loadAll()
-                          }}
-                        />
-                        <span>在桌面显示</span>
-                      </label>
-
-                      {localClient && (
-                        <button
-                          onClick={() => api.openFolder(p.id, 'data').catch((e) => showToast(e.message))}
-                          className="px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 cursor-pointer"
-                          style={{ backgroundColor: 'var(--surface-subtle)' }}
-                          title="打开数据目录"
+                          className="px-2.5 py-1.5 rounded-xl font-medium inline-flex items-center gap-1 cursor-pointer"
+                          style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}
                         >
-                          <FolderOpen size={13} /> 数据目录
+                          <Download size={12} /> 导出包
                         </button>
-                      )}
-
-                      <button
-                        onClick={async () => {
-                          if (!window.confirm(`确定从工具箱移除「${p.name}」吗？（不会删除电脑上的项目与数据文件）`)) return
-                          await api.uninstallPlugin(p.id)
-                          showToast(`已移除 ${p.name}`)
-                          loadAll()
-                        }}
-                        className="p-2 rounded-lg cursor-pointer"
-                        style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
-                        title="从工具箱卸载（保留原文件）"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const w = await ensureWishForPlugin(p)
+                              await api.downloadFile(api.exportWishDataUrl(w.id), `${p.id}_data.zip`)
+                            } catch (e2) {
+                              showToast(e2.message)
+                            }
+                          }}
+                          className="px-2.5 py-1.5 rounded-xl font-medium inline-flex items-center gap-1 cursor-pointer"
+                          style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}
+                        >
+                          <Database size={12} /> 备份数据
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm(`确定清空「${p.name}」的本地测试数据并恢复初始状态吗？（代码不受影响）`)) return
+                            try {
+                              const w = await ensureWishForPlugin(p)
+                              await api.resetWishData(w.id)
+                              showToast(`已重置「${p.name}」本地数据`)
+                              loadAll()
+                            } catch (e2) {
+                              showToast(e2.message)
+                            }
+                          }}
+                          className="px-2.5 py-1.5 rounded-xl font-medium inline-flex items-center gap-1 cursor-pointer"
+                          style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}
+                        >
+                          <RotateCcw size={12} /> 重置数据
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const w = await ensureWishForPlugin(p)
+                              await api.autofixWish(w.id)
+                              showToast(`已启动 AI 自动诊断修复「${p.name}」`)
+                              loadWishes()
+                            } catch (e2) {
+                              showToast(e2.message)
+                            }
+                          }}
+                          className="px-2.5 py-1.5 rounded-xl font-medium inline-flex items-center gap-1 cursor-pointer"
+                          style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}
+                        >
+                          <Wrench size={12} /> AI 修 Bug
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenWishAction(p, 'logs')}
+                          className="px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1 cursor-pointer"
+                          style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink-secondary)' }}
+                        >
+                          <Terminal size={12} /> 完整日志
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ))}
+                )})}
               </div>
             </div>
           )}
@@ -1220,6 +1523,10 @@ export default function App() {
               wishes={wishes}
               plugins={plugins}
               agyAvailable={agyAvailable}
+              initialSubTab={wishSubTab}
+              externalAction={wishExternalAction}
+              onExternalActionHandled={() => setWishExternalAction(null)}
+              onNotify={showToast}
               onWishCreated={(w) => {
                 knownWishStatusRef.current[w.id] = w.status
                 showToast(`已收到愿望「${w.title}」，电脑端开始自动生成部署...`)
@@ -1296,6 +1603,17 @@ export default function App() {
                         <RefreshCw size={15} />
                       </button>
                       <button
+                        onClick={handleForceRefresh}
+                        disabled={forceRefreshing}
+                        className="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                        style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+                        aria-label="强制刷新"
+                        title="清除图标与页面缓存并重新加载"
+                      >
+                        <RotateCw size={13} className={forceRefreshing ? 'animate-spin' : ''} />
+                        <span>强制刷新</span>
+                      </button>
+                      <button
                         onClick={toggleTheme}
                         className="p-2 rounded-xl cursor-pointer"
                         style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink)' }}
@@ -1359,6 +1677,32 @@ export default function App() {
                             <div className="text-sm font-semibold">名称、主题与桌面壁纸</div>
                             <div className="text-xs truncate mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
                               {settings.toolbox_name} · {settings.theme === 'dark' ? '深邃暗色' : '暖纸亮色'} · 电脑/手机独立壁纸
+                            </div>
+                          </div>
+                        </div>
+                        <ChevronRight size={17} className="shrink-0" style={{ color: 'var(--ink-muted)' }} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Group 2.5: AI & Personal Preferences */}
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold px-1" style={{ color: 'var(--ink-secondary)' }}>AI 与个人偏好</div>
+                    <div className="ui-card overflow-hidden divide-y" style={{ borderColor: 'var(--border)' }}>
+                      <button
+                        type="button"
+                        onClick={() => setSettingsSub('habits')}
+                        className="w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-90 bg-transparent border-0"
+                        style={{ color: 'var(--ink)' }}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'rgba(236,72,153,0.14)', color: '#EC4899' }}>
+                            <UserCog size={18} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold">个人使用习惯</div>
+                            <div className="text-xs truncate mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
+                              {settings.auto_apply_habits !== false ? '已启用自动注入新许愿与迭代' : '未自动注入'} · {habitsMeta ? `更新于 ${habitsMeta}` : '可一键从过往指令提炼'}
                             </div>
                           </div>
                         </div>
@@ -1643,7 +1987,7 @@ export default function App() {
                           <div key={p.id} className="ui-card p-3.5 space-y-2.5">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <ToolIcon pluginId={p.id} name={p.icon} color={p.accent_color} size={20} offline={!p.status.running} />
+                                <ToolIcon pluginId={p.id} name={p.icon} color={p.accent_color} size={20} offline={!p.status.running} iconVer={[p.icon_ver, iconBustNonce].filter(Boolean).join('_')} />
                                 <div className="min-w-0">
                                   <div className="font-semibold text-sm truncate">{p.name}</div>
                                   <div className="text-[11px]" style={{ color: p.status.running ? 'var(--success)' : 'var(--ink-muted)' }}>
@@ -1830,7 +2174,149 @@ export default function App() {
                 </div>
               )}
 
-              {/* Sub-page 3: System Autostart, Backup & Host Info */}
+              {/* Sub-page 3: Personal Habits (AI distilled from past wish prompts) */}
+              {settingsSub === 'habits' && (
+                <div className="space-y-4">
+                  <div>
+                    <h1 className="text-xl md:text-2xl font-bold m-0">个人使用习惯</h1>
+                    <p className="text-xs md:text-sm m-0 mt-1" style={{ color: 'var(--ink-secondary)' }}>
+                      从你过往的小程序许愿与迭代指令中提炼共性偏好，生成新应用或迭代时自动参考，减少反复叮嘱和返工
+                    </p>
+                  </div>
+
+                  <div className="ui-card p-5 space-y-4">
+                    <div className="flex items-center justify-between gap-3 ui-subtle rounded-xl px-3.5 py-3">
+                      <div>
+                        <div className="text-xs font-semibold">自动应用到所有新许愿与迭代</div>
+                        <div className="text-[11px] mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
+                          开启后，每次调用 AI 开发或迭代时都会附带下方个人偏好清单
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const next = settings.auto_apply_habits === false
+                          setSettings((s) => ({ ...s, auto_apply_habits: next }))
+                          try {
+                            await api.updateSettings({ auto_apply_habits: next })
+                            showToast(next ? '已开启自动应用个人习惯' : '已关闭自动应用个人习惯')
+                          } catch (e) {
+                            showToast(e.message)
+                          }
+                        }}
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+                        style={{
+                          backgroundColor: settings.auto_apply_habits !== false ? 'var(--success-soft)' : 'var(--surface)',
+                          color: settings.auto_apply_habits !== false ? 'var(--success)' : 'var(--ink)',
+                          border: `1px solid ${settings.auto_apply_habits !== false ? 'var(--success)' : 'var(--border-strong)'}`,
+                        }}
+                      >
+                        {settings.auto_apply_habits !== false ? '已开启' : '已关闭'}
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={habitsBusy}
+                        onClick={async () => {
+                          setHabitsBusy(true)
+                          try {
+                            const res = await api.analyzePersonalHabits(true)
+                            setHabitsDraft(res.habits || '')
+                            setHabitsMeta(res.updated_at || '')
+                            if (res.settings) setSettings(res.settings)
+                            showToast(
+                              res.source === 'ai'
+                                ? 'AI 已分析全部过往指令并刷新个人习惯'
+                                : '已通过本地规则提炼个人习惯并保存'
+                            )
+                          } catch (e) {
+                            showToast(e.message)
+                          } finally {
+                            setHabitsBusy(false)
+                          }
+                        }}
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-55"
+                        style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
+                      >
+                        {habitsBusy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                        一键分析提炼（基于过往指令）
+                      </button>
+                      <button
+                        type="button"
+                        disabled={habitsBusy}
+                        onClick={async () => {
+                          setHabitsBusy(true)
+                          try {
+                            const res = await api.analyzePersonalHabits(false)
+                            setHabitsDraft(res.habits || '')
+                            setHabitsMeta(res.updated_at || '')
+                            if (res.settings) setSettings(res.settings)
+                            showToast('已快速提炼个人习惯（不耗 AI 额度）')
+                          } catch (e) {
+                            showToast(e.message)
+                          } finally {
+                            setHabitsBusy(false)
+                          }
+                        }}
+                        className="px-3 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-55"
+                        style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink)' }}
+                      >
+                        <RefreshCw size={13} /> 快速本地提炼
+                      </button>
+                      {habitsMeta && (
+                        <span className="text-[11px] font-mono ml-auto" style={{ color: 'var(--ink-muted)' }}>
+                          上次更新：{habitsMeta}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--ink-secondary)' }}>
+                        个人偏好正文（可随时手动修改增删）
+                      </label>
+                      <textarea
+                        rows={11}
+                        className="ui-input w-full resize-y leading-relaxed text-xs"
+                        placeholder={'点击上方「一键分析提炼」，或手动写下你的习惯偏好，例如：\n- 复刻老软件必须高度还原历史界面与真实素材\n- 严禁使用 AI 生成的假图或占位图\n- 不要在页面顶部弹出多余提示横幅'}
+                        value={habitsDraft}
+                        onChange={(e) => setHabitsDraft(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        disabled={habitsSaving}
+                        onClick={async () => {
+                          setHabitsSaving(true)
+                          try {
+                            const updated = await api.updateSettings({
+                              personal_habits: habitsDraft,
+                              personal_habits_updated_at: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                            })
+                            setSettings(updated)
+                            setHabitsMeta(updated.personal_habits_updated_at || '')
+                            showToast('已保存个人使用习惯')
+                          } catch (e) {
+                            showToast(e.message)
+                          } finally {
+                            setHabitsSaving(false)
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-55"
+                        style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
+                      >
+                        {habitsSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+                        保存设置
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Sub-page 4: System Autostart, Backup & Host Info */}
               {settingsSub === 'system' && (
                 <div className="space-y-4">
                   <div>
@@ -1873,6 +2359,16 @@ export default function App() {
                     )}
 
                     <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleForceRefresh}
+                        disabled={forceRefreshing}
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                        style={{ backgroundColor: 'var(--surface-subtle)', color: 'var(--ink)', border: '1px solid var(--border-strong)' }}
+                      >
+                        <RotateCw size={14} className={forceRefreshing ? 'animate-spin' : ''} />
+                        {forceRefreshing ? '正在清缓存刷新...' : '强制刷新页面与图标缓存'}
+                      </button>
                       <button
                         type="button"
                         onClick={async () => {
@@ -2070,44 +2566,6 @@ export default function App() {
         }}
         onCloseMusicSession={() => setMusicSession(null)}
       />
-
-      {/* Real-time Wish Fulfilled Notification Banner */}
-      {wishBanner && (
-        <div className="fixed top-16 md:top-5 left-1/2 -translate-x-1/2 z-[80] w-[92vw] max-w-md ui-glass-bar border rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-xs font-bold" style={{ color: 'var(--success)' }}>
-              🎉 许愿成功！新工具已自动部署上线
-            </div>
-            <div className="text-xs truncate mt-0.5" style={{ color: 'var(--ink)' }}>
-              「{wishBanner.title}」已出现在应用广场
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={async () => {
-                const appId = wishBanner.app_id
-                setWishBanner(null)
-                const plugRes = await api.listPlugins()
-                const list = plugRes.plugins || []
-                setPlugins(list)
-                const target = list.find((p) => p.id === appId)
-                if (target) void openPlugin(target)
-              }}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer"
-              style={{ backgroundColor: 'var(--success)', color: '#fff' }}
-            >
-              打开
-            </button>
-            <button
-              onClick={() => setWishBanner(null)}
-              className="px-2 py-1.5 rounded-xl text-xs cursor-pointer"
-              style={{ color: 'var(--ink-muted)' }}
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Toast */}
       {toast && (

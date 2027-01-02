@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -34,7 +35,14 @@ from .proxy import close_proxy_client, proxy_http_request
 from .registry import PluginRegistry, calc_dir_size_bytes
 from .tunnel import TunnelManager
 from .validator import validate_manifest_dir, validate_plugin_config
-from .wish_pool import WISH_APPS_DIR, WishPoolManager, find_agy_cli
+from .wish_pool import (
+    ICON_STYLE_OPTIONS,
+    WISH_APPS_DIR,
+    WishPoolManager,
+    find_agy_cli,
+    get_agy_models,
+    get_agy_usage,
+)
 
 registry = PluginRegistry()
 pm = ProcessManager()
@@ -678,22 +686,44 @@ def _find_plugin_icon_path(plugin: PluginConfig) -> Path | None:
     return None
 
 
+def _get_plugin_icon_ver(plugin: PluginConfig) -> str:
+    icon_path = _find_plugin_icon_path(plugin)
+    if not icon_path:
+        return ""
+    try:
+        st = icon_path.stat()
+        return f"{st.st_mtime_ns // 1_000_000}_{st.st_size}"
+    except OSError:
+        return ""
+
+
 @api_router.get("/plugins/{plugin_id}/icon")
-async def get_plugin_icon(plugin_id: str):
+async def get_plugin_icon(plugin_id: str, request: Request):
     plugin = registry.get_plugin(plugin_id)
     if not plugin:
         return Response(status_code=404)
     icon_path = _find_plugin_icon_path(plugin)
     if not icon_path:
         return Response(status_code=404)
+    try:
+        st = icon_path.stat()
+        etag = f'"{st.st_mtime_ns // 1_000_000}-{st.st_size}"'
+    except OSError:
+        etag = ""
+    cache_headers = {"Cache-Control": "no-cache, must-revalidate"}
+    if etag:
+        cache_headers["ETag"] = etag
+        inm = (request.headers.get("if-none-match") or "").strip()
+        if inm and (inm == etag or inm == f"W/{etag}"):
+            return Response(status_code=304, headers=cache_headers)
     if icon_path.suffix.lower() == ".png":
-        return FileResponse(str(icon_path), media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
+        return FileResponse(str(icon_path), media_type="image/png", headers=cache_headers)
     try:
         with Image.open(icon_path) as im:
             im = im.convert("RGBA")
             buf = io.BytesIO()
             im.save(buf, format="PNG")
-            return Response(content=buf.getvalue(), media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
+            return Response(content=buf.getvalue(), media_type="image/png", headers=cache_headers)
     except Exception:
         return Response(status_code=404)
 
@@ -730,6 +760,7 @@ async def list_plugins():
                 **p.model_dump(),
                 "status": st,
                 "urls": urls,
+                "icon_ver": _get_plugin_icon_ver(p),
                 "data_size_bytes": size_bytes,
                 "data_size_human": _format_bytes(size_bytes),
                 "project_exists": Path(p.project_dir).is_dir(),
@@ -951,6 +982,17 @@ async def proxy_plugin_api(plugin_id: str, subpath: str, request: Request):
     return await proxy_http_request(request, plugin.server.port, f"/{subpath.lstrip('/')}")
 
 
+@api_router.get("/wishes/usage")
+async def get_wish_usage(refresh: bool = Query(False)):
+    return await asyncio.to_thread(get_agy_usage, refresh)
+
+
+@api_router.get("/wishes/models")
+async def get_wish_models(refresh: bool = Query(False)):
+    models = await asyncio.to_thread(get_agy_models, refresh)
+    return {"models": models, "icon_styles": ICON_STYLE_OPTIONS}
+
+
 @api_router.get("/wishes")
 async def list_wishes():
     agy = find_agy_cli()
@@ -958,6 +1000,7 @@ async def list_wishes():
         "wishes": wpm.list_wishes(),
         "agy_available": bool(agy),
         "agy_path": agy or "",
+        "icon_styles": ICON_STYLE_OPTIONS,
     }
 
 
@@ -967,8 +1010,13 @@ async def create_wish(payload: dict):
     title = (payload.get("title") or "").strip()
     mode = (payload.get("mode") or "agy").strip().lower()
     accent = (payload.get("accent") or "#8B5CF6").strip()
-    effort = (payload.get("effort") or "").strip().lower()
+    effort = (payload.get("effort") or "medium").strip().lower()
+    model = (payload.get("model") or "").strip()
+    include_widget = bool(payload.get("include_widget", False))
+    widget_desc = (payload.get("widget_desc") or "").strip()
+    icon_style = (payload.get("icon_style") or "auto").strip()
     image_data_url = (payload.get("image_data_url") or "").strip()
+    image_data_urls = payload.get("image_data_urls") if isinstance(payload.get("image_data_urls"), list) else []
     if mode not in ("agy", "demo"):
         mode = "agy"
     if not prompt:
@@ -982,6 +1030,11 @@ async def create_wish(payload: dict):
         registry=registry,
         pm=pm,
         image_data_url=image_data_url,
+        image_data_urls=[str(x) for x in image_data_urls if x],
+        model=model,
+        include_widget=include_widget,
+        widget_desc=widget_desc,
+        icon_style=icon_style,
     )
     return {"wish": wish}
 
@@ -990,22 +1043,126 @@ async def create_wish(payload: dict):
 async def iterate_wish(wish_id: str, payload: dict):
     change_request = (payload.get("prompt") or "").strip()
     effort = (payload.get("effort") or "").strip().lower()
+    model = payload.get("model")
     image_data_url = (payload.get("image_data_url") or "").strip()
+    image_data_urls = payload.get("image_data_urls") if isinstance(payload.get("image_data_urls"), list) else []
     if not change_request:
         raise HTTPException(status_code=400, detail="请输入你希望修改或新增的内容")
     try:
         wish = await wpm.iterate_wish(
-            wish_id, change_request, effort, registry=registry, pm=pm, image_data_url=image_data_url
+            wish_id,
+            change_request,
+            effort,
+            registry=registry,
+            pm=pm,
+            image_data_url=image_data_url,
+            image_data_urls=[str(x) for x in image_data_urls if x],
+            model="" if model is None else str(model).strip(),
         )
         return {"wish": wish}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@api_router.post("/wishes/{wish_id}/widget")
+async def generate_wish_widget(wish_id: str, payload: dict | None = None):
+    data = payload or {}
+    widget_desc = (data.get("widget_desc") or "").strip()
+    effort = (data.get("effort") or "medium").strip().lower()
+    model = str(data.get("model") or "").strip()
+    note = f"生成/重做桌面小组件：{widget_desc[:50]}" if widget_desc else "生成/重做桌面小组件"
+    try:
+        wish = await wpm.iterate_wish(
+            wish_id,
+            widget_desc or "为本工具设计并实现一个实用的桌面小组件。",
+            effort,
+            registry=registry,
+            pm=pm,
+            display_note=note,
+            model=model,
+            widget_mode=True,
+            widget_desc=widget_desc,
+        )
+        return {"wish": wish}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@api_router.delete("/wishes/{wish_id}/widget")
+async def remove_wish_widget(wish_id: str):
+    try:
+        wish = await wpm.remove_widget(wish_id, registry=registry, pm=pm)
+        return {"wish": wish}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@api_router.get("/wishes/{wish_id}/logs")
+async def get_wish_logs(wish_id: str):
+    try:
+        return await asyncio.to_thread(wpm.get_full_logs, wish_id)
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@api_router.get("/wishes/{wish_id}/logs/download")
+async def download_wish_logs(wish_id: str):
+    try:
+        data = await asyncio.to_thread(wpm.get_full_logs, wish_id)
+        body = "\n".join(data["lines"]).encode("utf-8")
+        return Response(
+            content=body,
+            media_type="text/plain; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{wish_id}.log"'},
+        )
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
 @api_router.post("/wishes/{wish_id}/cancel")
 async def cancel_wish(wish_id: str):
     await wpm.cancel_wish(wish_id)
     return {"cancelled": wish_id}
+
+
+@api_router.post("/wishes/{wish_id}/recover")
+async def recover_wish(wish_id: str):
+    try:
+        wish = wpm.recover_wish(wish_id, registry=registry)
+        return {"wish": wish}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@api_router.post("/wishes/{wish_id}/retry")
+async def retry_wish(wish_id: str):
+    try:
+        wish = await wpm.retry_last_wish(wish_id, registry=registry, pm=pm)
+        return {"wish": wish}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@api_router.post("/plugins/{plugin_id}/ensure-wish")
+async def ensure_wish_for_plugin(plugin_id: str):
+    plugin = registry.get_plugin(plugin_id)
+    if not plugin:
+        raise HTTPException(status_code=404, detail="未找到该工具")
+    if plugin.category != "wish":
+        raise HTTPException(status_code=400, detail="仅许愿池生成的小程序支持迭代管理")
+    return {"wish": wpm.ensure_wish_for_plugin(plugin)}
+
+
+@api_router.post("/settings/habits/analyze")
+async def analyze_personal_habits(payload: dict | None = None):
+    use_ai = True if not payload else bool(payload.get("use_ai", True))
+    res = await asyncio.to_thread(wpm.analyze_personal_habits, use_ai)
+    if res.get("habits"):
+        registry.update_settings(
+            personal_habits=res["habits"],
+            personal_habits_updated_at=res["updated_at"],
+        )
+    return {**res, "settings": registry.get_settings().model_dump()}
 
 
 @api_router.get("/wishes/{wish_id}/versions")
@@ -1150,17 +1307,24 @@ async def install_plugin_from_zip(payload: dict):
             if not manifest_entry:
                 raise HTTPException(status_code=400, detail="ZIP 包中未找到 toolbox.json")
             manifest_raw = json.loads(zf.read(manifest_entry).decode("utf-8"))
-            app_id = manifest_raw.get("id") or f"zip-{int(time.time()) % 100000}"
+            import re as _re
+            raw_id = str(manifest_raw.get("id") or f"zip-{int(time.time()) % 100000}").strip()
+            app_id = _re.sub(r"[^a-zA-Z0-9_-]+", "-", raw_id).strip("-") or f"zip-{int(time.time()) % 100000}"
             prefix = manifest_entry[:-len("toolbox.json")]
-            target_dir = (WISH_APPS_DIR / app_id).resolve()
+            wish_root = WISH_APPS_DIR.resolve()
+            target_dir = (wish_root / app_id).resolve()
+            if not target_dir.is_relative_to(wish_root):
+                raise HTTPException(status_code=400, detail="非法的插件 ID 路径")
             target_dir.mkdir(parents=True, exist_ok=True)
             for member in names:
                 if member.endswith("/") or not member.startswith(prefix):
                     continue
-                rel = member[len(prefix):].lstrip("/")
-                if not rel or ".." in Path(rel).parts:
+                rel = member[len(prefix):].lstrip("/\\")
+                if not rel or ".." in Path(rel).parts or Path(rel).is_absolute():
                     continue
-                dest = target_dir / rel
+                dest = (target_dir / rel).resolve()
+                if not dest.is_relative_to(target_dir):
+                    continue
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(zf.read(member))
     except HTTPException:
@@ -1179,23 +1343,40 @@ async def install_plugin_from_zip(payload: dict):
 
 @api_router.post("/wishes/{wish_id}/customize")
 async def customize_wish(wish_id: str, payload: dict):
-    """Quickly rename or change icon accent color of a generated wish app without re-running AI."""
+    """Rename a generated wish app safely; only regenerate icon when explicitly requested."""
     w = wpm.get_wish(wish_id)
     if not w:
         raise HTTPException(status_code=404, detail="未找到该许愿记录")
     new_title = (payload.get("title") or w["title"]).strip()
-    new_accent = (payload.get("accent") or w.get("accent") or "#8B5CF6").strip()
+    update_icon = bool(payload.get("update_icon", False))
+    new_accent = (payload.get("accent") or w.get("accent") or "#8B5CF6").strip() if update_icon else (w.get("accent") or "#8B5CF6")
+    new_icon_style = (payload.get("icon_style") or w.get("icon_style") or "auto").strip() if update_icon else (w.get("icon_style") or "auto")
     app_dir = Path(w["project_dir"])
     if app_dir.is_dir():
-        from .wish_pool import _generate_app_icon
-        _generate_app_icon(app_dir / "assets" / f"{w['app_id']}.png", new_accent)
+        icon_file = app_dir / "assets" / f"{w['app_id']}.png"
+        has_any_icon = icon_file.is_file() or (app_dir / "assets" / "icon.png").is_file()
+        if update_icon or not has_any_icon:
+            if icon_file.is_file():
+                try:
+                    shutil.copy2(icon_file, icon_file.with_suffix(".png.bak"))
+                except OSError:
+                    pass
+            from .wish_pool import _generate_app_icon
+            _generate_app_icon(
+                icon_file,
+                new_accent,
+                title=new_title,
+                prompt=w.get("prompt", ""),
+                icon_style=new_icon_style,
+            )
         mf = app_dir / "toolbox.json"
         if mf.is_file():
             try:
                 raw = json.loads(mf.read_text(encoding="utf-8"))
                 raw["name"] = new_title
                 raw["short_name"] = new_title[:5]
-                raw["accent_color"] = new_accent
+                if update_icon:
+                    raw["accent_color"] = new_accent
                 mf.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
             except Exception:
                 pass
@@ -1204,10 +1385,15 @@ async def customize_wish(wish_id: str, payload: dict):
         data = plugin.model_dump()
         data["name"] = new_title
         data["short_name"] = new_title[:5]
-        data["accent_color"] = new_accent
+        if update_icon:
+            data["accent_color"] = new_accent
         registry.upsert_plugin(PluginConfig.model_validate(data))
-    wpm._update(wish_id, title=new_title, accent=new_accent)
-    return {"wish": wpm.get_wish(wish_id)}
+    updates: dict = {"title": new_title}
+    if update_icon:
+        updates["accent"] = new_accent
+        updates["icon_style"] = new_icon_style
+    wpm._update(wish_id, **updates)
+    return {"wish": wpm.get_wish(wish_id), "icon_updated": update_icon}
 
 
 @api_router.post("/system/restore-zip")
@@ -1229,10 +1415,17 @@ async def restore_toolbox_backup(payload: dict):
                 if member.endswith("/") or ".." in Path(member).parts:
                     continue
                 if member.startswith("data/"):
-                    dest = DATA_DIR / member[len("data/"):]
+                    base_dir = DATA_DIR.resolve()
+                    rel = member[len("data/"):].lstrip("/\\")
                 elif member.startswith("wish_apps/"):
-                    dest = WISH_APPS_DIR / member[len("wish_apps/"):]
+                    base_dir = WISH_APPS_DIR.resolve()
+                    rel = member[len("wish_apps/"):].lstrip("/\\")
                 else:
+                    continue
+                if not rel or ".." in Path(rel).parts or Path(rel).is_absolute():
+                    continue
+                dest = (base_dir / rel).resolve()
+                if not dest.is_relative_to(base_dir):
                     continue
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(zf.read(member))

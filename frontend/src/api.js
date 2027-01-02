@@ -1,3 +1,11 @@
+let _iconBust = (() => {
+  try {
+    return localStorage.getItem('appgenie_icon_bust') || ''
+  } catch {
+    return ''
+  }
+})()
+
 async function req(url, options = {}) {
   const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -40,12 +48,33 @@ export const api = {
   uploadWallpaper: (data_url, scope = 'mobile') => req('/tb-api/settings/wallpaper', { method: 'POST', body: JSON.stringify({ data_url, scope }) }),
   clearWallpaper: (scope = 'mobile') => req(`/tb-api/settings/wallpaper?scope=${encodeURIComponent(scope)}`, { method: 'DELETE' }),
   wallpaperUrl: (ver, scope = 'mobile') => (ver ? `/tb-api/wallpaper?scope=${encodeURIComponent(scope)}&v=${encodeURIComponent(ver)}` : ''),
-  pluginIconUrl: (id) => `/tb-api/plugins/${encodeURIComponent(id)}/icon`,
+  bumpIconBust: () => {
+    _iconBust = String(Date.now())
+    try {
+      localStorage.setItem('appgenie_icon_bust', _iconBust)
+    } catch {}
+    return _iconBust
+  },
+  pluginIconUrl: (id, ver = '') => {
+    const token = [ver, _iconBust].filter(Boolean).join('_')
+    return `/tb-api/plugins/${encodeURIComponent(id)}/icon${token ? `?v=${encodeURIComponent(token)}` : ''}`
+  },
   pluginApiUrl: (id, subpath) => `/tb-api/plugin-api/${encodeURIComponent(id)}/${String(subpath || '').replace(/^\/+/, '')}`,
   listWishes: () => req('/tb-api/wishes'),
+  getWishUsage: (refresh = false) => req(`/tb-api/wishes/usage?refresh=${refresh ? 'true' : 'false'}`),
+  getWishModels: (refresh = false) => req(`/tb-api/wishes/models?refresh=${refresh ? 'true' : 'false'}`),
+  getWishLogs: (id) => req(`/tb-api/wishes/${encodeURIComponent(id)}/logs`),
+  downloadWishLogsUrl: (id) => `/tb-api/wishes/${encodeURIComponent(id)}/logs/download`,
   createWish: (payload) => req('/tb-api/wishes', { method: 'POST', body: JSON.stringify(payload) }),
   iterateWish: (id, payload) => req(`/tb-api/wishes/${encodeURIComponent(id)}/iterate`, { method: 'POST', body: JSON.stringify(payload) }),
+  generateWishWidget: (id, payload) => req(`/tb-api/wishes/${encodeURIComponent(id)}/widget`, { method: 'POST', body: JSON.stringify(payload || {}) }),
+  removeWishWidget: (id) => req(`/tb-api/wishes/${encodeURIComponent(id)}/widget`, { method: 'DELETE' }),
   cancelWish: (id) => req(`/tb-api/wishes/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+  recoverWish: (id) => req(`/tb-api/wishes/${encodeURIComponent(id)}/recover`, { method: 'POST' }),
+  retryWish: (id) => req(`/tb-api/wishes/${encodeURIComponent(id)}/retry`, { method: 'POST' }),
+  ensureWishForPlugin: (id) => req(`/tb-api/plugins/${encodeURIComponent(id)}/ensure-wish`, { method: 'POST' }),
+  analyzePersonalHabits: (use_ai = true) =>
+    req('/tb-api/settings/habits/analyze', { method: 'POST', body: JSON.stringify({ use_ai }) }),
   listWishVersions: (id) => req(`/tb-api/wishes/${encodeURIComponent(id)}/versions`),
   rollbackWish: (id, target_version = null) =>
     req(`/tb-api/wishes/${encodeURIComponent(id)}/rollback`, {

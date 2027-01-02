@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import {
   HelpCircle,
-  Smartphone,
   Power,
   Puzzle,
   Wifi,

@@ -278,7 +278,13 @@ export default function MobileDesktopGrid({
   onOpenWidgetPicker,
   activePage = 0,
   onActivePageChange,
+  updatedAppIds = [],
+  iconSize = 54,
+  onIconSizeChange,
 }) {
+  const safeIconSize = Math.max(42, Math.min(72, Number(iconSize) || 54))
+  const folderBoxSize = Math.max(38, safeIconSize - 4)
+  const miniIconSize = Math.max(14, Math.round(folderBoxSize * 0.36))
   const pluginMap = useMemo(() => {
     const m = {}
     for (const p of plugins) m[p.id] = p
@@ -712,20 +718,41 @@ export default function MobileDesktopGrid({
   return (
     <div className="md:hidden select-none pb-14">
       <div>
-        {/* Floating Edit mode banner (sits cleanly above Row 1 with zero overlap!) */}
+        {/* Floating Edit mode banner with Global Icon Size Slider (sits cleanly above Row 1!) */}
         {editMode && (
           <div
-            className="fixed left-3 right-3 z-30 px-3 py-1 rounded-full ui-glass-bar border shadow-md flex items-center justify-between gap-2 text-[11px]"
+            className="fixed left-3 right-3 z-30 px-3 py-1.5 rounded-2xl ui-glass-bar border shadow-md space-y-1.5 text-[11px]"
             style={{ top: 'max(6px, calc(env(safe-area-inset-top, 0px) - 10px))' }}
           >
-            <span className="truncate" style={{ color: 'var(--ink)' }}>拖动自由定位 · 贴左右边缘可跨屏</span>
-            <button
-              onClick={() => setEditMode(false)}
-              className="px-2.5 py-0.5 rounded-full font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer"
-              style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
-            >
-              <Check size={12} /> 完成
-            </button>
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate" style={{ color: 'var(--ink)' }}>拖动自由定位 · 贴左右边缘可跨屏</span>
+              <button
+                onClick={() => setEditMode(false)}
+                className="px-2.5 py-0.5 rounded-full font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
+              >
+                <Check size={12} /> 完成
+              </button>
+            </div>
+            {onIconSizeChange && (
+              <div className="flex items-center gap-2 pt-0.5">
+                <span className="shrink-0 text-[10px]" style={{ color: 'var(--ink-secondary)' }}>图标大小</span>
+                <input
+                  type="range"
+                  min={42}
+                  max={72}
+                  step={1}
+                  value={safeIconSize}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onChange={(e) => onIconSizeChange(Number(e.target.value))}
+                  className="flex-1 h-1.5 accent-indigo-500 cursor-pointer"
+                />
+                <span className="font-mono text-[10px] w-8 text-right shrink-0" style={{ color: 'var(--accent)' }}>
+                  {safeIconSize}px
+                </span>
+              </div>
+            )}
           </div>
         )}
 
@@ -864,9 +891,13 @@ export default function MobileDesktopGrid({
                               />
                             ) : (
                               <>
-                                <div className="w-[54px] h-[54px] flex items-center justify-center">
+                                <div
+                                  className="flex items-center justify-center"
+                                  style={{ width: safeIconSize, height: safeIconSize }}
+                                >
                                   <div
-                                    className={`ios-folder-bubble w-[50px] h-[50px] rounded-[22%] p-1 grid grid-cols-2 gap-0.5 place-items-center transition-transform duration-200 ${
+                                    style={{ width: folderBoxSize, height: folderBoxSize }}
+                                    className={`ios-folder-bubble rounded-[22%] p-1 grid grid-cols-2 gap-0.5 place-items-center transition-transform duration-200 ${
                                       isMergeTarget ? 'scale-115 ring-2 ring-indigo-400' : ''
                                     }`}
                                   >
@@ -876,9 +907,10 @@ export default function MobileDesktopGrid({
                                         pluginId={fp.id}
                                         name={fp.icon}
                                         color={fp.accent_color}
-                                        size={18}
+                                        size={miniIconSize}
                                         offline={!fp.status?.running}
                                         frameless={true}
+                                        iconVer={fp.icon_ver || ''}
                                       />
                                     ))}
                                   </div>
@@ -918,13 +950,19 @@ export default function MobileDesktopGrid({
                         >
                           {isBeingDragged ? (
                             <div
-                              className="w-[52px] h-[52px] rounded-[22%] border-2 border-dashed"
-                              style={{ borderColor: 'rgba(99,102,241,0.8)', backgroundColor: 'rgba(99,102,241,0.16)' }}
+                              className="rounded-[22%] border-2 border-dashed"
+                              style={{
+                                width: safeIconSize,
+                                height: safeIconSize,
+                                borderColor: 'rgba(99,102,241,0.8)',
+                                backgroundColor: 'rgba(99,102,241,0.16)',
+                              }}
                             />
                           ) : (
                             <>
                               <div
-                                className={`w-[54px] h-[54px] rounded-[22%] flex items-center justify-center transition-transform duration-200 ${
+                                style={{ width: safeIconSize, height: safeIconSize }}
+                                className={`rounded-[22%] flex items-center justify-center transition-transform duration-200 ${
                                   isMergeTarget ? 'scale-115 ios-folder-bubble ring-2 ring-indigo-400' : ''
                                 }`}
                               >
@@ -932,13 +970,20 @@ export default function MobileDesktopGrid({
                                   pluginId={p.id}
                                   name={p.icon}
                                   color={p.accent_color}
-                                  size={54}
+                                  size={safeIconSize}
                                   offline={!running}
                                   frameless={true}
+                                  iconVer={p.icon_ver || ''}
                                 />
                               </div>
-                              <span className="text-[11px] font-semibold truncate w-full text-center leading-tight" style={labelStyle}>
-                                {busy ? '启动中...' : (p.short_name || p.name)}
+                              <span className="text-[11px] font-semibold w-full text-center leading-tight flex items-center justify-center gap-1 px-0.5" style={labelStyle}>
+                                {updatedAppIds.includes(p.id) && (
+                                  <span
+                                    className="inline-block w-[7px] h-[7px] rounded-full shrink-0"
+                                    style={{ backgroundColor: '#007AFF', boxShadow: '0 0 0 1px rgba(255,255,255,0.65)' }}
+                                  />
+                                )}
+                                <span className="truncate">{busy ? '启动中...' : (p.short_name || p.name)}</span>
                               </span>
                             </>
                           )}
@@ -1066,9 +1111,10 @@ export default function MobileDesktopGrid({
                 pluginId={draggedEntry.id}
                 name={pluginMap[draggedEntry.id].icon}
                 color={pluginMap[draggedEntry.id].accent_color}
-                size={58}
+                size={safeIconSize + 4}
                 offline={!pluginMap[draggedEntry.id].status?.running}
                 frameless={true}
+                iconVer={pluginMap[draggedEntry.id].icon_ver || ''}
               />
               <span className="text-[11px] font-semibold truncate w-full text-center" style={labelStyle}>
                 {pluginMap[draggedEntry.id].short_name || pluginMap[draggedEntry.id].name}
@@ -1136,6 +1182,7 @@ export default function MobileDesktopGrid({
                         size={54}
                         offline={!p.status?.running}
                         frameless={true}
+                        iconVer={p.icon_ver || ''}
                       />
                       <span
                         className="text-[11px] font-semibold truncate w-16 text-center text-white"

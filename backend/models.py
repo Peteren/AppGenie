@@ -49,6 +49,10 @@ class GlobalSettings(BaseModel):
     desktop_widgets: List[Dict] = Field(default_factory=list)
     desktop_page_count: int = 2
     tunnel_pin: str = ""
+    mobile_icon_size: int = 54
+    personal_habits: str = ""
+    personal_habits_updated_at: str = ""
+    auto_apply_habits: bool = True
 
 
 class InstallPluginRequest(BaseModel):
@@ -85,3 +89,7 @@ class UpdateSettingsRequest(BaseModel):
     desktop_widgets: Optional[List[Dict]] = None
     desktop_page_count: Optional[int] = None
     tunnel_pin: Optional[str] = None
+    mobile_icon_size: Optional[int] = None
+    personal_habits: Optional[str] = None
+    personal_habits_updated_at: Optional[str] = None
+    auto_apply_habits: Optional[bool] = None

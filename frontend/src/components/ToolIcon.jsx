@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   BookOpen,
   Music,
@@ -35,9 +35,13 @@ export default function ToolIcon({
   size = 22,
   offline = false,
   frameless = false,
+  iconVer = '',
   className = '',
 }) {
   const [imgFailed, setImgFailed] = useState(false)
+  useEffect(() => {
+    setImgFailed(false)
+  }, [pluginId, iconVer])
   const Icon = ICON_MAP[name] || Box
   const dim = frameless ? size : size + 22
   const filterStyle = offline ? 'grayscale(100%) opacity(0.62)' : 'none'
@@ -60,7 +64,7 @@ export default function ToolIcon({
         }}
       >
         <img
-          src={api.pluginIconUrl(pluginId)}
+          src={api.pluginIconUrl(pluginId, iconVer)}
           alt={name}
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover block pointer-events-none select-none"
