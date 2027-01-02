@@ -7,7 +7,7 @@
 
 **简体中文** · [English](./README.en.md) · [日本語](./README.ja.md)
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
+[![Version](https://img.shields.io/badge/version-v1.2.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square)](https://react.dev/)
@@ -222,7 +222,15 @@ AppGenie/
 
 ## 🏷️ 版本记录
 
-### v1.1.0（当前版本）
+### v1.2.0（当前版本）
+- **许愿池深度升级**：新增**思考深度（`low/medium/high/xhigh/max`）与 AI 模型选择器**，修复自带档位后缀模型与 `--effort` 冲突导致的调用失败，高档位超时提升至 `1500s`；支持**完整无截断日志**弹窗与 `.log` 下载、应用商店式**本版更新日志**、**实时额度监控**（周额度 / 5h 额度）、**多参考图上传（最多 6 张）**、**跨应用 `@引用` 联动**、**可选桌面小组件开关**（支持上线后补生成/重做/移除）及 **智能渐变图标生成器**（`backend/wish_icons.py`）。
+- **许愿 / 迭代双 Tab 与插件管理联动**：许愿池拆分为 **`许愿`** 与 **`迭代`** 两个清晰标签页；**插件管理**卡片对许愿池来源应用（`category === 'wish'`）补齐全部许愿池操作按钮，原记录被删时可自动补链恢复；每次迭代自动更新 PC 应用广场卡片简介。
+- **中断恢复与重试**：虚拟机/宿主机意外重启导致任务中断后，保留全部应用操作按钮，新增 **「确认并恢复可用」** 与在原应用上 **「重试上次任务」**；任务执行中新增并发防误操作保护。
+- **个人使用习惯（全局设置二级菜单）**：支持基于过往许愿与迭代指令**一键分析提炼**（AI 提炼 + 本地规则兜底）、手动编辑与 **「自动应用到新许愿与迭代」** 开关，减少反复叮嘱。
+- **手机桌面与图标体验升级**：编辑桌面（整理）浮层新增 **`42–72px` 全局图标大小滑杆**；更新后的应用名旁显示 iOS 风格**蓝点提醒**（打开一次自动消隐）；修复图标 1 小时强缓存问题（`ETag` / `no-cache` + `icon_ver`），在设置与桌面侧栏新增 **「强制刷新」** 按钮；修复「改名/图标」只改名却覆盖原专属图标的问题（默认保留原图，重绘前自动备份 `.png.bak`）。
+- **底层可靠性与安全加固**：`settings.json` / `plugins.json` / `wishes.json` 全部升级为原子写入（`.tmp` + `os.replace`）；ZIP 导入与整机备份恢复加固路径穿越防护；版本回滚同步刷新注册表元数据。
+
+### v1.1.0
 - **新增内置示例「QQ秀模拟器」**：[`examples/qqshow-simulator`](./examples/qqshow-simulator)（同步发布独立仓库 [Peteren/QQShow-Simulator](https://github.com/Peteren/QQShow-Simulator)），开箱即玩并展示许愿池 v21 连续迭代能力。
 - **接入 Tailscale 固定 HTTPS 自动识别**：后端新增 `get_tailscale_serve_url()`（15s 缓存），连接优先级自动调整为 `Tailscale HTTPS > Cloudflare Quick Tunnel > 局域网 HTTP`。
 - **隧道与桌面端体验优化**：优化 `cloudflared` 探测与 Cloudflare DoH 连通性检测、记住自定义局域网 IP 与 PIN 设置、默认改为按需手动开启穿透；修复独立子窗口返回工具箱的残留关闭问题及全插件 `embed=1` 反代路由。

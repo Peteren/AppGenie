@@ -7,7 +7,7 @@
 
 [简体中文](./README.md) · **English** · [日本語](./README.ja.md)
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
+[![Version](https://img.shields.io/badge/version-v1.2.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square)](https://react.dev/)
@@ -170,6 +170,14 @@ Unlike free temporary Cloudflare tunnels (which rotate URLs on every restart and
 ---
 
 ## 🏷️ Release Notes
+
+### v1.2.0 (Latest)
+- **Major Wish Pool Upgrades**: Added **reasoning effort (`low/medium/high/xhigh/max`) & AI model selectors** (fixing `--model`/`--effort` conflicts and extending high-effort timeout to `1500s`), **untruncated build logs** modal & `.log` download, App Store-style **changelogs**, live **weekly / 5h quota bar**, **multi-image upload (up to 6)**, **cross-app `@reference` chips**, **optional widget toggle** (create/redesign/remove anytime), and a **smart gradient icon generator** (`backend/wish_icons.py`).
+- **Wish / Iterate Tabs & Plugin Card Actions**: Split Wish Pool into dedicated **Wish** and **Iterate** tabs; added full Wish Pool action bars directly on **Plugin Management** cards for Wish Pool-origin apps (`category === 'wish'`), with auto-relink if the wish record was deleted; auto-updates PC plaza app descriptions after each iteration.
+- **Crash Recovery & Retry**: Interrupted/failed tasks after a reboot now keep all app actions available and offer **Recover as Usable** and **Retry Last Task** on the same app, plus active-task concurrency guards.
+- **Personal Habits Menu**: Added a dedicated **Personal Habits** submenu under Settings to distill recurring preferences from past prompts (AI + instant local heuristic fallback), edit manually, and toggle auto-injection into future wishes & iterations.
+- **Mobile Icons, Blue Dot & Force Refresh**: Added a **`42–72px` global icon size slider** in Edit mode, iOS-style **blue update dots** on newly updated apps, automatic icon cache-busting (`ETag` / `no-cache` + `icon_ver`), one-tap **Force Refresh** buttons, and fixed rename accidentally overwriting custom app icons (defaults to keeping original icon, backs up as `.png.bak` when regenerating).
+- **Reliability & Security Hardening**: Switched `settings.json`, `plugins.json`, and `wishes.json` to atomic writes (`.tmp` + `os.replace`), hardened ZIP import/restore against path traversal, and synced registry metadata on version rollback.
 
 ### v1.1.0
 - Added built-in **QQShow Simulator** ([`examples/qqshow-simulator`](./examples/qqshow-simulator), standalone repo: [Peteren/QQShow-Simulator](https://github.com/Peteren/QQShow-Simulator)).

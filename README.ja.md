@@ -7,7 +7,7 @@
 
 [简体中文](./README.md) · [English](./README.en.md) · **日本語**
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
+[![Version](https://img.shields.io/badge/version-v1.2.0-6366F1?style=flat-square)](https://github.com/Peteren/AppGenie)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E8B57?style=flat-square)](./LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?style=flat-square)](https://react.dev/)
@@ -170,6 +170,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_exe.ps1
 ---
 
 ## 🏷️ リリース履歴
+
+### v1.2.0（最新）
+- **願いの泉の大幅強化**：**思考深度（`low/medium/high/xhigh/max`）＆AIモデル選択**を追加（`--model`/`--effort` 競合修正＆高負荷タイムアウト `1500s` 拡張）、**切り詰めなしの完全ログ**表示＆`.log`ダウンロード、App Store風**更新ログ**、**週間／5時間クォータ残量バー**、**複数参考画像（最大6枚）**、**アプリ間 `@参照`**、**ウィジェット生成オン／オフ切替**、**スマートアイコン生成器**（`backend/wish_icons.py`）に対応。
+- **新規／改修の2タブ分離＆プラグイン管理連携**：願いの泉を **「許愿（新規）」** と **「迭代（改修）」** タブに分離し、**プラグイン管理**カード上でも願いの泉由来アプリ（`category === 'wish'`）に全操作ボタンを表示（記録削除時も自動再リンク）。改修ごとにPC側のアプリ説明文を自動更新。
+- **中断復帰＆リトライ**：VM／PC再起動で中断されたタスクでも全操作を維持し、**「利用可能として復帰」** と同一アプリでの **「前回タスクを再試行」** を追加。実行中タスクの誤操作防止ガードも実装。
+- **個人利用習慣メニュー**：設定に **「個人使用習慣」** サブメニューを追加し、過去の指示履歴から共通の好みをワンクリック抽出（AI＋ローカル規則フォールバック）・手動編集・新規／改修時の自動注入オン／オフに対応。
+- **アイコン調整＆強制リフレッシュ**：スマホ編集モードに **`42–72px` アイコンサイズスライダー**、更新アプリの**青い通知ドット**を追加。アイコンの1時間強キャッシュを解消（`ETag`/`no-cache`＋`icon_ver`）し、ワンタップの **「強制刷新」** ボタンを追加。名前変更時に専用アイコンが上書きされる不具合も修正（デフォルト保持・再描画時は `.png.bak` 自動バックアップ）。
+- **信頼性・セキュリティ強化**：`settings.json`／`plugins.json`／`wishes.json` をアトミック書き込み化し、ZIP展開時のパストラバーサル対策とロールバック時のメタデータ同期を追加。
 
 ### v1.1.0
 - サンプルアプリに **QQ秀シミュレーター** を追加（[`examples/qqshow-simulator`](./examples/qqshow-simulator)、独立リポジトリ：[Peteren/QQShow-Simulator](https://github.com/Peteren/QQShow-Simulator)）。
